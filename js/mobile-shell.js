@@ -9,16 +9,250 @@
 
   const SWATCH_COLORS = ['#F2F3F5', '#E5484D', '#F06E35', '#F6C453', '#34D399', '#60A5FA', '#A78BFA'];
   const NUMBER_BADGES = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩'];
-  const SHAPE_LABELS = { rect: '도형: 사각형 ▾', circle: '도형: 원형 ▾', cloud: '도형: 구름 ▾' };
-  const ANNOT_LABELS = { arrow: '주석: 화살표 ▾', darrow: '주석: 양방향 ▾', dim: '주석: 치수선 ▾' };
+  const DEFAULT_SHELL_LANG = 'ja';
+
+  const SHELL_I18N = {
+    ko: {
+      btnMobileOpenProjectTitle: '프로젝트 목록',
+      btnMobileUndoTitle: '실행 취소',
+      lblSplitDirection: '분할 방향',
+      btnOrientationLong: '좌우/상하 전환',
+      lblSplitRatio: '분할 비율 (캔버스 : 메모)',
+      lblInterfaceMode: '화면 UI 모드',
+      btnSwitchToMobileUi: '모바일 UI',
+      btnSwitchToMobileUiTitle: '모바일/폴드 UI로 전환',
+      btnLangToggleTitle: '한국어 / 日本語',
+      btnThemeToggleTitle: '테마 전환',
+      btnHelpModalTitle: '도움말',
+      btnMobileMoreTitle: '더보기',
+      draftRecoveryDefault: '저장되지 않은 로컬 임시 작업이 있습니다.',
+      btnRecoverDraft: '복구하기',
+      btnDiscardDraft: '무시',
+      statusLocalDraft: '로컬 드래프트',
+      statusLocalFolder: '로컬 폴더 연결됨',
+      btnOpenJson: 'JSON 열기',
+      btnRestoreFolderDefault: '이전 폴더 재연결',
+      folderUnset: '미지정',
+      searchPlaceholder: '파일명 검색...',
+      modeFreeTitle: 'Shift=직선',
+      titlePenColor: '선 색상',
+      titleFillColor: '채우기 색상',
+      canvasTextPlaceholder: '텍스트 입력...',
+      mobTabDrawTitle: '그리기 모드',
+      mobTabDraw: '그리기',
+      mobTabSelectTitle: '선택/이동 모드',
+      mobTabSelect: '선택',
+      modeFree: '선분',
+      mobTextbox: '텍스트',
+      mobSelectOpts: '옵션/크기',
+      mobLayerMgr: '레이어',
+      titleMobStyle: '스타일 설정',
+      btnInsertImage: '이미지 삽입',
+      modeEraser: '지우개',
+      titleOpenMemo: '메모 패드 열기',
+      memoPadTitle: '메모 패드',
+      titleMemoSnapCycle: '시트 크기 전환',
+      titleCloseMemo: '메모 닫기',
+      btnMemoTypography: '서식 ▾',
+      btnMemoTypographyTitle: '글자 서식 설정',
+      lblTypographyConfig: '제목/본문 크기 & 굵기',
+      btnMemoAlign: '정렬 ▾',
+      titleHighlightColor: '형광펜 색상',
+      titleTextColor: '글자 색상',
+      sheetShapeTitle: '도형 도구',
+      modeRect: '사각형',
+      modeCircle: '원형',
+      mobCloud: '구름마크',
+      sheetAnnotTitle: '주석 도구',
+      modeArrow: '화살표',
+      mobDarrow: '양방향',
+      modeDim: '치수선',
+      sheetNumberTitle: '순번 선택',
+      sheetStyleTitle: '스타일 및 텍스트상자',
+      lblStrokeColor: '선 색상',
+      btnDetailPalette: '상세 팔레트',
+      lblStrokeWidth: '선 굵기',
+      lblFillColor: '채우기 색상',
+      lblOpacity: '불투명도',
+      lblTbSizePx: '텍스트상자 크기 (px)',
+      lblBorderShow: '테두리 표시',
+      lblLeaderAttach: '2단 지시선 결합',
+      sheetCanvasGridTitle: '캔버스 및 모눈 설정',
+      lblCanvasSpecPx: '대지 규격 (px)',
+      btnApply: '적용',
+      lblShowGrid: '모눈 표시',
+      lblGridSnap: '격자 스냅',
+      btnClearCanvasAll: '캔버스 객체 전체 삭제',
+      btnCancel: '취소',
+      btnConfirmDelete: '삭제 확인',
+      sheetSelectTitle: '선택 필터 및 크기',
+      lblSelectImageObj: '이미지 객체 선택',
+      lblSelectDrawObj: '그리기 객체 선택',
+      lblSizeWhPx: '크기 (W × H px)',
+      lblScalePct: '비율 (%)',
+      sheetMoreTitle: '작업 및 환경 설정',
+      mobSaveWork: '작업 저장 (PNG / JSON)',
+      mobLoadJson: 'JSON 파일 불러오기',
+      mobCopyMerged: '병합 이미지 복사',
+      mobFitView: '화면 맞춤 (Fit to View)',
+      mobOpenCalc: '계산기 열기',
+      mobToggleOrient: '분할 방향 전환',
+      lblLangTheme: '언어 / 테마',
+      btnLangShort: '한/日',
+      btnThemeShort: '테마',
+      mobHelpGuide: '단축키 및 터치 가이드',
+      toastDefault: '알림',
+      shapeFallback: '도형 ▾',
+      annotFallback: '주석 ▾',
+      numberLabelPrefix: '순번',
+      memoLineUnit: '줄',
+      calcTabHistory: '이력',
+      calcTabKeypad: '키패드',
+      fileNewWork: '새 작업',
+      draftRecoveredToast: '임시 작업을 복구했습니다',
+      draftRecoverErrorToast: '임시 작업 복구 중 오류가 발생했습니다'
+    },
+    ja: {
+      btnMobileOpenProjectTitle: 'プロジェクト一覧',
+      btnMobileUndoTitle: '元に戻す',
+      lblSplitDirection: '分割方向',
+      btnOrientationLong: '左右/上下切替',
+      lblSplitRatio: '分割比率 (キャンバス : メモ)',
+      lblInterfaceMode: '画面UIモード',
+      btnSwitchToMobileUi: 'モバイルUI',
+      btnSwitchToMobileUiTitle: 'モバイル/折り畳みUIへ切替',
+      btnLangToggleTitle: '日本語 / 한국어',
+      btnThemeToggleTitle: 'テーマ切替',
+      btnHelpModalTitle: 'ヘルプ',
+      btnMobileMoreTitle: 'その他',
+      draftRecoveryDefault: '未保存のローカル一時作業があります。',
+      btnRecoverDraft: '復元',
+      btnDiscardDraft: '破棄',
+      statusLocalDraft: 'ローカルドラフト',
+      statusLocalFolder: 'ローカルフォルダ接続済み',
+      btnOpenJson: 'JSONを開く',
+      btnRestoreFolderDefault: '以前のフォルダに再接続',
+      folderUnset: '未指定',
+      searchPlaceholder: 'ファイル名を検索...',
+      modeFreeTitle: 'Shift=直線',
+      titlePenColor: '線の色',
+      titleFillColor: '塗りつぶし色',
+      canvasTextPlaceholder: 'テキスト入力...',
+      mobTabDrawTitle: '描画モード',
+      mobTabDraw: '描画',
+      mobTabSelectTitle: '選択/移動モード',
+      mobTabSelect: '選択',
+      modeFree: '線分',
+      mobTextbox: 'テキスト',
+      mobSelectOpts: 'オプション/サイズ',
+      mobLayerMgr: 'レイヤー',
+      titleMobStyle: 'スタイル設定',
+      btnInsertImage: '画像挿入',
+      modeEraser: '消しゴム',
+      titleOpenMemo: 'メモパッドを開く',
+      memoPadTitle: 'メモパッド',
+      titleMemoSnapCycle: 'シートサイズ切替',
+      titleCloseMemo: 'メモを閉じる',
+      btnMemoTypography: '書式 ▾',
+      btnMemoTypographyTitle: '文字書式設定',
+      lblTypographyConfig: '見出し・本文サイズ＆太字',
+      btnMemoAlign: '配置 ▾',
+      titleHighlightColor: 'マーカー色',
+      titleTextColor: '文字色',
+      sheetShapeTitle: '図形ツール',
+      modeRect: '四角形',
+      modeCircle: '円形',
+      mobCloud: '雲マーク',
+      sheetAnnotTitle: '注釈ツール',
+      modeArrow: '矢印',
+      mobDarrow: '双方向',
+      modeDim: '寸法線',
+      sheetNumberTitle: '番号選択',
+      sheetStyleTitle: 'スタイル・テキストボックス',
+      lblStrokeColor: '線の色',
+      btnDetailPalette: '詳細パレット',
+      lblStrokeWidth: '線の太さ',
+      lblFillColor: '塗りつぶし色',
+      lblOpacity: '不透明度',
+      lblTbSizePx: 'テキストサイズ (px)',
+      lblBorderShow: '枠線を表示',
+      lblLeaderAttach: '2段引出線を結合',
+      sheetCanvasGridTitle: 'キャンバス・グリッド設定',
+      lblCanvasSpecPx: 'キャンバス寸法 (px)',
+      btnApply: '適用',
+      lblShowGrid: 'グリッド表示',
+      lblGridSnap: 'グリッドスナップ',
+      btnClearCanvasAll: 'キャンバスをすべて削除',
+      btnCancel: 'キャンセル',
+      btnConfirmDelete: '削除を確定',
+      sheetSelectTitle: '選択フィルタ・サイズ',
+      lblSelectImageObj: '画像オブジェクト選択',
+      lblSelectDrawObj: '描画オブジェクト選択',
+      lblSizeWhPx: 'サイズ (W × H px)',
+      lblScalePct: '比率 (%)',
+      sheetMoreTitle: '作業・環境設定',
+      mobSaveWork: '作業保存 (PNG / JSON)',
+      mobLoadJson: 'JSONファイルを開く',
+      mobCopyMerged: '結合画像をコピー',
+      mobFitView: '全体表示 (Fit to View)',
+      mobOpenCalc: '電卓を開く',
+      mobToggleOrient: '分割方向を切替',
+      lblLangTheme: '言語 / テーマ',
+      btnLangShort: '日/韓',
+      btnThemeShort: 'テーマ',
+      mobHelpGuide: 'ショートカット＆操作ガイド',
+      toastDefault: '通知',
+      shapeFallback: '図形 ▾',
+      annotFallback: '注釈 ▾',
+      numberLabelPrefix: '番号',
+      memoLineUnit: '行',
+      calcTabHistory: '履歴',
+      calcTabKeypad: 'キーパッド',
+      fileNewWork: '新規作業',
+      draftRecoveredToast: '一時作業を復元しました',
+      draftRecoverErrorToast: '一時作業の復元中にエラーが発生しました'
+    }
+  };
+
+  const SHAPE_LABELS = {
+    ko: { rect: '도형: 사각형 ▾', circle: '도형: 원형 ▾', cloud: '도형: 구름 ▾' },
+    ja: { rect: '図形: 四角形 ▾', circle: '図形: 円形 ▾', cloud: '図形: 雲 ▾' }
+  };
+  const ANNOT_LABELS = {
+    ko: { arrow: '주석: 화살표 ▾', darrow: '주석: 양방향 ▾', dim: '주석: 치수선 ▾' },
+    ja: { arrow: '注釈: 矢印 ▾', darrow: '注釈: 双方向 ▾', dim: '注釈: 寸法線 ▾' }
+  };
 
   const UI_MODE_KEY = 'qs_ui_mode';
   const UI_MODE_ORDER = ['auto', 'mobile', 'desktop'];
   const UI_MODE_LABELS = {
-    auto: '화면 UI: 자동',
-    mobile: '화면 UI: 폴드·모바일',
-    desktop: '화면 UI: 데스크톱'
+    ko: {
+      auto: '화면 UI: 자동',
+      mobile: '화면 UI: 폴드·모바일',
+      desktop: '화면 UI: 데스크톱'
+    },
+    ja: {
+      auto: '画面UI: 自動',
+      mobile: '画面UI: 折り畳み・モバイル',
+      desktop: '画面UI: デスクトップ'
+    }
   };
+
+  function resolveShellLang(lang) {
+    if (lang === 'ko' || lang === 'ja') return lang;
+    try {
+      const saved = localStorage.getItem('qs_lang');
+      if (saved === 'ko' || saved === 'ja') return saved;
+    } catch (_) {}
+    return DEFAULT_SHELL_LANG;
+  }
+
+  let currentShellLang = resolveShellLang();
+
+  function shellT(key) {
+    const dict = SHELL_I18N[currentShellLang] || SHELL_I18N[DEFAULT_SHELL_LANG];
+    return dict[key] || SHELL_I18N.ko[key] || key;
+  }
 
   let coverMemoState = 'collapsed'; // 'collapsed' | 'half' | 'full'
   let pendingAutosaveDraft = null;
@@ -75,7 +309,8 @@
   }
 
   function updateUiModeButtons() {
-    const label = UI_MODE_LABELS[getUiMode()] || UI_MODE_LABELS.auto;
+    const labels = UI_MODE_LABELS[currentShellLang] || UI_MODE_LABELS[DEFAULT_SHELL_LANG];
+    const label = labels[getUiMode()] || labels.auto;
     if ($('btnMobUiMode')) $('btnMobUiMode').textContent = label;
     if ($('btnDesktopUiMode')) $('btnDesktopUiMode').textContent = label;
   }
@@ -110,7 +345,8 @@
       if (typeof window.refreshFolderFiles === 'function') window.refreshFolderFiles();
     }
     if (typeof window.requestRender === 'function') window.requestRender();
-    if (typeof window.showToast === 'function') window.showToast(UI_MODE_LABELS[next]);
+    const labels = UI_MODE_LABELS[currentShellLang] || UI_MODE_LABELS[DEFAULT_SHELL_LANG];
+    if (typeof window.showToast === 'function') window.showToast(labels[next] || labels.auto);
   }
 
   function cycleUiMode() {
@@ -504,9 +740,11 @@
     else if ($('btnGroupAnnot')?.classList.contains('active')) activeTool = activeAnnot;
 
     const curNum = $('numberSelect')?.value || '①';
-    if ($('btnMobShape')) $('btnMobShape').textContent = SHAPE_LABELS[activeShape] || '도형 ▾';
-    if ($('btnMobAnnot')) $('btnMobAnnot').textContent = ANNOT_LABELS[activeAnnot] || '주석 ▾';
-    if ($('btnMobNumber')) $('btnMobNumber').textContent = `순번 ${curNum} ▾`;
+    const shapeMap = SHAPE_LABELS[currentShellLang] || SHAPE_LABELS[DEFAULT_SHELL_LANG];
+    const annotMap = ANNOT_LABELS[currentShellLang] || ANNOT_LABELS[DEFAULT_SHELL_LANG];
+    if ($('btnMobShape')) $('btnMobShape').textContent = shapeMap[activeShape] || shellT('shapeFallback');
+    if ($('btnMobAnnot')) $('btnMobAnnot').textContent = annotMap[activeAnnot] || shellT('annotFallback');
+    if ($('btnMobNumber')) $('btnMobNumber').textContent = `${shellT('numberLabelPrefix')} ${curNum} ▾`;
 
     $('btnMobEraser')?.classList.toggle('active', activeTool === 'eraser');
     $('btnMobFree')?.classList.toggle('active', activeTool === 'free');
@@ -571,7 +809,7 @@
     const out = $('memoLineCount');
     if (!memo || !out) return;
     const lines = (memo.innerText || '').trim().split(/\n+/).filter(Boolean).length;
-    out.textContent = `${lines}줄`;
+    out.textContent = `${lines}${shellT('memoLineUnit')}`;
   }
 
   function setDirtyIndicatorState(state, labelText) {
@@ -652,7 +890,7 @@
     const btn = $('btnCalcMobileTab');
     if (!win) return;
     const showHist = win.classList.toggle('mobile-show-history');
-    if (btn) btn.textContent = showHist ? '키패드' : '이력';
+    if (btn) btn.textContent = showHist ? shellT('calcTabKeypad') : shellT('calcTabHistory');
   }
 
   /* ------------------------------------------------------------------------
@@ -687,15 +925,22 @@
       badge.classList.remove('connected');
       if (status.mode === 'local_folder' && status.localFolderName) {
         badge.classList.add('connected');
-        text.textContent = '로컬 폴더 연결됨';
+        text.textContent = shellT('statusLocalFolder');
       } else {
-        text.textContent = '로컬 드래프트';
+        text.textContent = shellT('statusLocalDraft');
       }
     }
 
     if (folderBadge) {
-      folderBadge.textContent = status.localFolderName || '미지정';
+      folderBadge.textContent = status.localFolderName || shellT('folderUnset');
     }
+  }
+
+  function formatDraftBannerText(fileName) {
+    if (currentShellLang === 'ja') {
+      return `未保存の一時作業("${fileName}")が残っています。`;
+    }
+    return `미저장 임시 작업("${fileName}")이 남아 있습니다.`;
   }
 
   function showDraftRecoveryBanner(draft) {
@@ -703,8 +948,10 @@
     const banner = $('draftRecoveryBanner');
     const text = $('draftRecoveryText');
     if (!banner) return;
-    if (text && draft?.fileName) {
-      text.textContent = `미저장 임시 작업("${draft.fileName}")이 남아 있습니다.`;
+    if (text) {
+      text.textContent = draft?.fileName
+        ? formatDraftBannerText(draft.fileName)
+        : shellT('draftRecoveryDefault');
     }
     banner.classList.add('open');
   }
@@ -722,7 +969,7 @@
         if (draft.fileName && $('activeFileNameText')) $('activeFileNameText').textContent = draft.fileName;
         if (window.QSStorage?.setCurrentFileMeta) {
           window.QSStorage.setCurrentFileMeta({
-            fileName: draft.fileName || '새 작업',
+            fileName: draft.fileName || shellT('fileNewWork'),
             sourceType: draft.sourceType || 'local_draft',
             isDirty: Boolean(draft.isDirty)
           });
@@ -730,11 +977,11 @@
         hideDraftRecoveryBanner();
         syncState();
         if (typeof window.showToast === 'function') {
-          window.showToast('임시 작업을 복구했습니다');
+          window.showToast(shellT('draftRecoveredToast'));
         }
       } catch (err) {
         if (typeof window.showToast === 'function') {
-          window.showToast('임시 작업 복구 중 오류가 발생했습니다');
+          window.showToast(shellT('draftRecoverErrorToast'));
         }
       }
       return;
@@ -753,6 +1000,56 @@
     }
   }
 
+  function applyLanguage(lang) {
+    currentShellLang = resolveShellLang(lang);
+    const dict = SHELL_I18N[currentShellLang] || SHELL_I18N[DEFAULT_SHELL_LANG];
+
+    document.querySelectorAll('[data-i18n]').forEach((el) => {
+      const key = el.getAttribute('data-i18n');
+      const val = dict[key];
+      if (!val) return;
+      if (el.querySelector('svg')) {
+        const innerSpan = el.querySelector('span[data-i18n], span.desktop-only-ctrl');
+        if (innerSpan) innerSpan.textContent = val;
+        if (!el.hasAttribute('data-i18n-title')) el.title = val;
+      } else {
+        el.textContent = val;
+      }
+    });
+
+    document.querySelectorAll('[data-i18n-placeholder]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-placeholder');
+      const val = dict[key];
+      if (val) el.placeholder = val;
+    });
+
+    document.querySelectorAll('[data-i18n-title]').forEach((el) => {
+      const key = el.getAttribute('data-i18n-title');
+      const val = dict[key];
+      if (!val) return;
+      el.title = val;
+      if (el.hasAttribute('aria-label')) el.setAttribute('aria-label', val);
+    });
+
+    const calcBtn = $('btnCalcMobileTab');
+    if (calcBtn) {
+      const showHist = Boolean($('calcFloatingWin')?.classList.contains('mobile-show-history'));
+      calcBtn.textContent = showHist ? shellT('calcTabKeypad') : shellT('calcTabHistory');
+    }
+
+    if ($('draftRecoveryBanner')?.classList.contains('open') && $('draftRecoveryText')) {
+      $('draftRecoveryText').textContent = pendingAutosaveDraft?.fileName
+        ? formatDraftBannerText(pendingAutosaveDraft.fileName)
+        : shellT('draftRecoveryDefault');
+    }
+
+    if (window.QSStorage?.getStatus) {
+      updateStorageStatusUI(window.QSStorage.getStatus());
+    }
+    updateUiModeButtons();
+    syncState();
+  }
+
   /* ------------------------------------------------------------------------
      8. Initialization
      ------------------------------------------------------------------------ */
@@ -763,7 +1060,7 @@
     initDockDragScroll();
     initKeyboardAndMemoWatchers();
     applyCapabilityVisibility();
-    syncState();
+    applyLanguage();
 
     window.addEventListener('resize', () => {
       applyTierClasses();
@@ -786,6 +1083,7 @@
 
   window.QSMobileShell = {
     init,
+    applyLanguage,
     getTier,
     getUiMode,
     setUiMode,

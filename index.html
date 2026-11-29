@@ -53,7 +53,7 @@
   <header class="global-toolbar" id="globalToolbar">
     <div class="global-left-zone">
       <!-- Mobile/Fold Project Drawer Trigger -->
-      <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileOpenProject" onclick="QSMobileShell.toggleProjectDrawer()" title="프로젝트 목록" aria-label="프로젝트 목록">
+      <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileOpenProject" onclick="QSMobileShell.toggleProjectDrawer()" title="프로젝트 목록" aria-label="프로젝트 목록" data-i18n-title="btnMobileOpenProjectTitle">
         <svg class="ui-icon" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
       </button>
 
@@ -89,7 +89,7 @@
       </span>
 
       <div class="inspector-pill">
-        <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileUndo" onclick="undo()" title="실행 취소" aria-label="실행 취소">
+        <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileUndo" onclick="undo()" title="실행 취소" aria-label="실행 취소" data-i18n-title="btnMobileUndoTitle">
           <svg class="ui-icon" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
         </button>
         <button type="button" class="tool-btn cta" id="btnSaveWork" onclick="openSaveModal()" data-i18n="btnSaveWork">저장</button>
@@ -117,33 +117,33 @@
             <span data-i18n="btnOrientation">좌우/상하</span> · 7:3 ▾
           </button>
           <div class="tool-dropdown-menu align-right" id="viewLayoutDropdownMenu" onclick="event.stopPropagation()">
-            <div class="dd-panel-label">Split Direction</div>
+            <div class="dd-panel-label" data-i18n="lblSplitDirection">Split Direction</div>
             <button type="button" class="tool-dd-item" id="btnOrientation" onclick="toggleOrientation(); closeAllExtraDropdowns();">
-              <span data-i18n="btnOrientation">좌우/상하 전환</span>
+              <span data-i18n="btnOrientationLong">좌우/상하 전환</span>
             </button>
             <div class="layer-section-divider"></div>
-            <div class="dd-panel-label">Split Ratio (Canvas : Note)</div>
+            <div class="dd-panel-label" data-i18n="lblSplitRatio">Split Ratio (Canvas : Note)</div>
             <div style="display:flex; gap:4px; padding:2px 4px;">
               <button type="button" class="tool-btn" style="flex:1; justify-content:center;" onclick="setSplitRatio(0.3); closeAllExtraDropdowns();">3 : 7</button>
               <button type="button" class="tool-btn" style="flex:1; justify-content:center;" onclick="setSplitRatio(0.5); closeAllExtraDropdowns();">5 : 5</button>
               <button type="button" class="tool-btn" style="flex:1; justify-content:center;" onclick="setSplitRatio(0.7); closeAllExtraDropdowns();">7 : 3</button>
             </div>
             <div class="layer-section-divider"></div>
-            <div class="dd-panel-label">Interface Mode</div>
+            <div class="dd-panel-label" data-i18n="lblInterfaceMode">Interface Mode</div>
             <button type="button" class="tool-dd-item" id="btnDesktopUiMode" onclick="QSMobileShell.cycleUiMode(); closeAllExtraDropdowns();">화면 UI: 자동</button>
           </div>
         </div>
       </div>
 
       <div class="inspector-pill desktop-only-ctrl">
-        <button type="button" class="tool-btn" id="btnSwitchToMobileUi" onclick="QSMobileShell.setUiMode('mobile')" title="모바일/폴드 UI로 전환">모바일 UI</button>
-        <button type="button" class="tool-btn" id="btnLangToggle" onclick="toggleLanguage()" title="한국어 / 日本語">한국어</button>
-        <button type="button" class="tool-btn" id="btnThemeToggle" onclick="toggleTheme()" title="테마 전환">다크</button>
-        <button type="button" class="tool-btn" id="btnHelpModal" onclick="openHelpModal()" title="도움말">?</button>
+        <button type="button" class="tool-btn" id="btnSwitchToMobileUi" onclick="QSMobileShell.setUiMode('mobile')" title="모바일/폴드 UI로 전환" data-i18n="btnSwitchToMobileUi" data-i18n-title="btnSwitchToMobileUiTitle">모바일 UI</button>
+        <button type="button" class="tool-btn" id="btnLangToggle" onclick="toggleLanguage()" title="한국어 / 日本語" data-i18n-title="btnLangToggleTitle">한국어</button>
+        <button type="button" class="tool-btn" id="btnThemeToggle" onclick="toggleTheme()" title="테마 전환" data-i18n-title="btnThemeToggleTitle">다크</button>
+        <button type="button" class="tool-btn" id="btnHelpModal" onclick="openHelpModal()" title="도움말" data-i18n-title="btnHelpModalTitle">?</button>
       </div>
 
       <!-- Mobile/Fold Overflow More Button (No Memo Toggle Icon Next to Save) -->
-      <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileMore" onclick="QSMobileShell.openSheet('mobileMoreSheet')" title="더보기" aria-label="더보기">
+      <button type="button" class="tool-btn mobile-only-ctrl" id="btnMobileMore" onclick="QSMobileShell.openSheet('mobileMoreSheet')" title="더보기" aria-label="더보기" data-i18n-title="btnMobileMoreTitle">
         <svg class="ui-icon" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="12" cy="19" r="1.2"/></svg>
       </button>
     </div>
@@ -168,10 +168,10 @@
 
         <!-- Local Draft Recovery Banner -->
         <div class="draft-recovery-banner" id="draftRecoveryBanner">
-          <span id="draftRecoveryText">저장되지 않은 로컬 임시 작업이 있습니다.</span>
+          <span id="draftRecoveryText" data-i18n="draftRecoveryDefault">저장되지 않은 로컬 임시 작업이 있습니다.</span>
           <div class="sidebar-btn-row">
-            <button type="button" class="tool-btn cta" id="btnRecoverDraft" onclick="QSMobileShell.recoverAutosaveDraft()">복구하기</button>
-            <button type="button" class="tool-btn ghost" id="btnDiscardDraft" onclick="QSMobileShell.discardAutosaveDraft()">무시</button>
+            <button type="button" class="tool-btn cta" id="btnRecoverDraft" onclick="QSMobileShell.recoverAutosaveDraft()" data-i18n="btnRecoverDraft">복구하기</button>
+            <button type="button" class="tool-btn ghost" id="btnDiscardDraft" onclick="QSMobileShell.discardAutosaveDraft()" data-i18n="btnDiscardDraft">무시</button>
           </div>
         </div>
 
@@ -181,7 +181,7 @@
             <div class="local-status-row">
               <span class="local-status-badge" id="localStatusBadge">
                 <span class="static-dot gold" id="localStatusDot"></span>
-                <span id="localStatusText">로컬 드래프트</span>
+                <span id="localStatusText" data-i18n="statusLocalDraft">로컬 드래프트</span>
               </span>
             </div>
           </div>
@@ -193,14 +193,14 @@
 
           <div class="sidebar-btn-row">
             <button type="button" class="tool-btn cta" id="btnNewWork" onclick="startNewWork()" data-i18n="btnNewWork">+ 새 작업</button>
-            <button type="button" class="tool-btn ghost mobile-only-ctrl" onclick="triggerLoadProject()">JSON 열기</button>
+            <button type="button" class="tool-btn ghost mobile-only-ctrl" onclick="triggerLoadProject()" data-i18n="btnOpenJson">JSON 열기</button>
           </div>
 
-          <button type="button" class="tool-btn warn" id="btnRestoreFolder" onclick="restoreSavedFolderPermission()" style="display:none; width:100%; justify-content:center;">
+          <button type="button" class="tool-btn warn" id="btnRestoreFolder" onclick="restoreSavedFolderPermission()" style="display:none; width:100%; justify-content:center;" data-i18n="btnRestoreFolderDefault">
             이전 폴더 재연결
           </button>
 
-          <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="파일명 검색..." oninput="renderFolderFileList()">
+          <input type="text" id="sidebarSearchInput" class="sidebar-search-input" placeholder="파일명 검색..." data-i18n-placeholder="searchPlaceholder" oninput="renderFolderFileList()">
           <div class="folder-status-bar">
             <span data-i18n="lblConnectedFolder">연결 대상:</span>
             <span class="folder-name-badge" id="folderNameBadge">미지정</span>
@@ -265,7 +265,7 @@
               </div>
 
               <div class="inspector-pill" id="drawToolsSubgroup">
-                <button type="button" class="tool-btn active" id="btnModeFree" onclick="setDrawMode('free')" data-i18n="modeFree" title="Shift=직선">선분</button>
+                <button type="button" class="tool-btn active" id="btnModeFree" onclick="setDrawMode('free')" data-i18n="modeFree" data-i18n-title="modeFreeTitle" title="Shift=직선">선분</button>
 
                 <div class="tool-dropdown-wrap" id="shapeDropdownWrap">
                   <button type="button" class="tool-btn" id="btnGroupShape" onclick="onShapeGroupButtonClick(event)">
@@ -325,14 +325,14 @@
 
               <div class="inspector-pill">
                 <input type="color" id="penColorPicker" class="color-picker-hidden-native" value="#f2f3f5">
-                <button type="button" class="color-swatch-btn" id="penColorSwatchBtn" onclick="openColorPopover('penColorPicker', this, event)" title="선 색상"></button>
+                <button type="button" class="color-swatch-btn" id="penColorSwatchBtn" onclick="openColorPopover('penColorPicker', this, event)" title="선 색상" data-i18n-title="titlePenColor"></button>
                 <span class="slider-label" data-i18n="lblPenWidth">굵기:</span>
                 <input type="range" id="penWidthSlider" min="1" max="20" value="3" style="width: 48px;">
                 <span class="slider-val" id="penWidthVal">3px</span>
 
                 <div class="divider"></div>
                 <input type="color" id="fillColorPicker" class="color-picker-hidden-native" value="#60a5fa">
-                <button type="button" class="color-swatch-btn" id="fillColorSwatchBtn" onclick="openColorPopover('fillColorPicker', this, event)" title="채우기 색상"></button>
+                <button type="button" class="color-swatch-btn" id="fillColorSwatchBtn" onclick="openColorPopover('fillColorPicker', this, event)" title="채우기 색상" data-i18n-title="titleFillColor"></button>
                 <span class="slider-label" data-i18n="lblFill">채우기:</span>
                 <input type="range" id="fillOpacitySlider" min="0" max="100" value="30" style="width: 48px;">
                 <span class="slider-val" id="fillOpacityVal">30%</span>
@@ -357,7 +357,7 @@
         <!-- Canvas Viewport -->
         <div class="canvas-viewport" id="canvasContainer">
           <canvas id="viewportCanvas"></canvas>
-          <textarea id="canvasTextEditor" class="canvas-text-editor" placeholder="텍스트 입력..."></textarea>
+          <textarea id="canvasTextEditor" class="canvas-text-editor" placeholder="텍스트 입력..." data-i18n-placeholder="canvasTextPlaceholder"></textarea>
           <div class="drop-zone-overlay" id="dropZoneOverlay" data-i18n="dropZoneMsg">이미지 파일을 놓아 캔버스에 추가하세요</div>
 
           <!-- Mobile / Fold Floating Tool Dock (FOCAL #2 on <1024px — 1px Warm Rim-Light) -->
@@ -367,13 +367,13 @@
             <div class="dock-scroll" id="dockScroll">
               <!-- Mode Segment -->
               <div class="dock-seg">
-                <button type="button" class="tool-btn active" id="btnMobTabDraw" onclick="switchMainMode('draw')" title="그리기 모드">
+                <button type="button" class="tool-btn active" id="btnMobTabDraw" onclick="switchMainMode('draw')" title="그리기 모드" data-i18n-title="mobTabDrawTitle">
                   <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/></svg>
-                  <span class="fold-only-ctrl">그리기</span>
+                  <span class="fold-only-ctrl" data-i18n="mobTabDraw">그리기</span>
                 </button>
-                <button type="button" class="tool-btn" id="btnMobTabSelect" onclick="switchMainMode('select')" title="선택/이동 모드">
+                <button type="button" class="tool-btn" id="btnMobTabSelect" onclick="switchMainMode('select')" title="선택/이동 모드" data-i18n-title="mobTabSelectTitle">
                   <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M5 3l14 9-6 1.5L10 20z"/></svg>
-                  <span class="fold-only-ctrl">선택</span>
+                  <span class="fold-only-ctrl" data-i18n="mobTabSelect">선택</span>
                 </button>
               </div>
 
@@ -381,42 +381,42 @@
 
               <!-- Draw Group (Unified Cover + Fold Decomposed Buttons) -->
               <div class="dock-group" id="mobDockDrawGroup">
-                <button type="button" class="tool-btn active" id="btnMobFree" onclick="setDrawMode('free')">선분</button>
+                <button type="button" class="tool-btn active" id="btnMobFree" onclick="setDrawMode('free')" data-i18n="modeFree">선분</button>
                 <button type="button" class="tool-btn" id="btnMobShape" onclick="QSMobileShell.openSheet('mobileShapeSheet')">도형: 사각형 ▾</button>
                 <button type="button" class="tool-btn" id="btnMobAnnot" onclick="QSMobileShell.openSheet('mobileAnnotSheet')">주석: 화살표 ▾</button>
                 <button type="button" class="tool-btn" id="btnMobNumber" onclick="QSMobileShell.openSheet('mobileNumberSheet')">순번 ① ▾</button>
-                <button type="button" class="tool-btn" id="btnMobTextbox" onclick="QSMobileShell.onMobTextboxClick()">텍스트</button>
+                <button type="button" class="tool-btn" id="btnMobTextbox" onclick="QSMobileShell.onMobTextboxClick()" data-i18n="mobTextbox">텍스트</button>
               </div>
 
               <!-- Select Group -->
               <div class="dock-group" id="mobDockSelectGroup" style="display:none;">
                 <button type="button" class="tool-btn" id="btnMobSelectOpts" onclick="QSMobileShell.openSheet('mobileSelectSheet')">
                   <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-                  <span>옵션/크기</span>
+                  <span data-i18n="mobSelectOpts">옵션/크기</span>
                 </button>
-                <button type="button" class="tool-btn ghost" id="btnMobLayerMgr" onclick="openLayerManagerModal()">레이어</button>
+                <button type="button" class="tool-btn ghost" id="btnMobLayerMgr" onclick="openLayerManagerModal()" data-i18n="mobLayerMgr">레이어</button>
               </div>
 
               <!-- Style Sheet Trigger -->
-              <button type="button" class="tool-btn ghost" id="btnMobStyle" onclick="QSMobileShell.openSheet('mobileStyleSheet')" title="스타일 설정">
+              <button type="button" class="tool-btn ghost" id="btnMobStyle" onclick="QSMobileShell.openSheet('mobileStyleSheet')" title="스타일 설정" data-i18n-title="titleMobStyle">
                 <span class="btn-color-dot" id="mobPenSwatch" style="background: var(--text-primary); border-radius: 999px;"></span>
                 <span class="tabular" id="mobWidthBadge">3px</span>
               </button>
 
               <!-- Insert Image -->
-              <button type="button" class="tool-btn" id="btnMobInsertImg" onclick="triggerInsertImage()" title="이미지 삽입" aria-label="이미지 삽입">
+              <button type="button" class="tool-btn" id="btnMobInsertImg" onclick="triggerInsertImage()" title="이미지 삽입" aria-label="이미지 삽입" data-i18n-title="btnInsertImage">
                 <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8.5" cy="9.5" r="1.5"/><path d="M21 15l-5-5L5 20"/></svg>
               </button>
 
               <!-- Canvas & Grid Settings -->
-              <button type="button" class="tool-btn" id="btnMobCanvasGrid" onclick="QSMobileShell.openSheet('mobileCanvasGridSheet')" title="캔버스 및 모눈 설정" aria-label="캔버스 및 모눈 설정">
+              <button type="button" class="tool-btn" id="btnMobCanvasGrid" onclick="QSMobileShell.openSheet('mobileCanvasGridSheet')" title="캔버스 및 모눈 설정" aria-label="캔버스 및 모눈 설정" data-i18n-title="sheetCanvasGridTitle">
                 <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.86 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
               </button>
 
               <!-- Eraser -->
-              <button type="button" class="tool-btn" id="btnMobEraser" onclick="setDrawMode('eraser')" title="지우개">
+              <button type="button" class="tool-btn" id="btnMobEraser" onclick="setDrawMode('eraser')" title="지우개" data-i18n-title="modeEraser">
                 <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M20 20H7L3 16a2 2 0 0 1 0-2.8l9.6-9.6a2 2 0 0 1 2.8 0l5.2 5.2a2 2 0 0 1 0 2.8L12 20"/></svg>
-                <span>지우개</span>
+                <span data-i18n="modeEraser">지우개</span>
               </button>
             </div>
           </div>
@@ -427,9 +427,9 @@
       <div class="resizer" id="resizer"></div>
 
       <!-- Fold Right 24px Memo Rail ONLY (No Left Project Rail) -->
-      <button type="button" class="right-memo-rail" id="rightMemoRail" onclick="QSMobileShell.toggleFoldMemo(true)" title="메모 패드 열기" aria-label="메모 패드 열기">
+      <button type="button" class="right-memo-rail" id="rightMemoRail" onclick="QSMobileShell.toggleFoldMemo(true)" title="메모 패드 열기" aria-label="메모 패드 열기" data-i18n-title="titleOpenMemo">
         <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M15 18l-6-6 6-6"/></svg>
-        <span class="right-memo-rail-label">메모 패드</span>
+        <span class="right-memo-rail-label" data-i18n="memoPadTitle">메모 패드</span>
       </button>
 
       <!-- Memo Pane (Desktop Split / Fold Right Drawer / Cover Bottom Sheet) -->
@@ -438,18 +438,18 @@
         <div class="memo-sheet-handle" id="memoSheetHandle">
           <div class="sheet-grip"></div>
           <div style="display:flex; align-items:center; gap:8px;">
-            <span style="font-weight:600; font-size:12px;">메모 패드</span>
+            <span style="font-weight:600; font-size:12px;" data-i18n="memoPadTitle">메모 패드</span>
             <span class="tabular" id="memoLineCount" style="font-size:11px; color:var(--text-muted);">0줄</span>
           </div>
-          <button type="button" class="tool-btn" id="btnMemoSnapCycle" onclick="QSMobileShell.cycleCoverMemoSnap(event)" title="시트 크기 전환" style="border-color:transparent; min-width:44px; min-height:44px;">
+          <button type="button" class="tool-btn" id="btnMemoSnapCycle" onclick="QSMobileShell.cycleCoverMemoSnap(event)" title="시트 크기 전환" data-i18n-title="titleMemoSnapCycle" style="border-color:transparent; min-width:44px; min-height:44px;">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M18 15l-6-6-6 6"/></svg>
           </button>
         </div>
 
         <!-- Fold Right Drawer Header -->
         <div class="memo-drawer-header">
-          <span style="font-size:14px; font-weight:500;">메모 패드</span>
-          <button type="button" class="tool-btn" onclick="QSMobileShell.toggleFoldMemo(false)" title="메모 닫기" aria-label="메모 닫기" style="border-color:transparent; min-width:44px; min-height:44px;">
+          <span style="font-size:14px; font-weight:500;" data-i18n="memoPadTitle">메모 패드</span>
+          <button type="button" class="tool-btn" onclick="QSMobileShell.toggleFoldMemo(false)" title="메모 닫기" aria-label="메모 닫기" data-i18n-title="titleCloseMemo" style="border-color:transparent; min-width:44px; min-height:44px;">
             <svg class="ui-icon ui-icon-sm" viewBox="0 0 24 24"><path d="M9 18l6-6-6-6"/></svg>
           </button>
         </div>
@@ -472,9 +472,9 @@
                 <button type="button" class="memo-btn" onclick="formatText('formatBlock', 'DIV')" data-i18n="btnBody">본문</button>
 
                 <div class="tool-dropdown-wrap" id="memoTypographyDropdownWrap">
-                  <button type="button" class="memo-btn" onclick="toggleMemoTypographyDropdown(event)" title="Typography Config">서식 ▾</button>
+                  <button type="button" class="memo-btn" id="btnMemoTypography" onclick="toggleMemoTypographyDropdown(event)" title="Typography Config" data-i18n="btnMemoTypography" data-i18n-title="btnMemoTypographyTitle">서식 ▾</button>
                   <div class="tool-dropdown-menu wide-panel" id="memoTypographyDropdownMenu" onclick="event.stopPropagation()">
-                    <div class="dd-panel-label">Typography Size &amp; Bold</div>
+                    <div class="dd-panel-label" data-i18n="lblTypographyConfig">Typography Size &amp; Bold</div>
                     <div class="dd-panel-row">
                       <span data-i18n="btnH1">제목 1</span>
                       <div style="display:flex; align-items:center; gap:4px;">
@@ -504,7 +504,7 @@
 
                 <div class="divider"></div>
                 <div class="tool-dropdown-wrap" id="memoAlignDropdownWrap">
-                  <button type="button" class="memo-btn" onclick="toggleMemoAlignDropdown(event)">정렬 ▾</button>
+                  <button type="button" class="memo-btn" id="btnMemoAlign" onclick="toggleMemoAlignDropdown(event)" data-i18n="btnMemoAlign">정렬 ▾</button>
                   <div class="tool-dropdown-menu" id="memoAlignDropdownMenu" onclick="event.stopPropagation()">
                     <button type="button" class="tool-dd-item" onclick="formatText('justifyLeft'); closeAllExtraDropdowns();" data-i18n="btnAlignLeft">왼쪽 정렬</button>
                     <button type="button" class="tool-dd-item" onclick="formatText('justifyCenter'); closeAllExtraDropdowns();" data-i18n="btnAlignCenter">가운데 정렬</button>
@@ -517,12 +517,12 @@
             <div class="inspector-pill">
               <button type="button" class="memo-btn highlight" onclick="highlightText()" data-i18n="btnHighlight">형광펜</button>
               <input type="color" id="highlightColorPicker" class="color-picker-hidden-native" value="#fef08a">
-              <button type="button" class="color-swatch-btn" id="highlightColorSwatchBtn" onclick="openColorPopover('highlightColorPicker', this, event)" title="형광펜 색상"></button>
+              <button type="button" class="color-swatch-btn" id="highlightColorSwatchBtn" onclick="openColorPopover('highlightColorPicker', this, event)" title="형광펜 색상" data-i18n-title="titleHighlightColor"></button>
 
               <div class="divider"></div>
               <span class="slider-label" data-i18n="lblTextColor">글자색:</span>
               <input type="color" id="textColorPicker" class="color-picker-hidden-native" value="#f2f3f5">
-              <button type="button" class="color-swatch-btn" id="textColorSwatchBtn" onclick="openColorPopover('textColorPicker', this, event)" title="글자 색상"></button>
+              <button type="button" class="color-swatch-btn" id="textColorSwatchBtn" onclick="openColorPopover('textColorPicker', this, event)" title="글자 색상" data-i18n-title="titleTextColor"></button>
 
               <div class="divider"></div>
               <select id="memoBadgeSelect" class="tool-btn" style="padding: 2px;">
@@ -547,33 +547,33 @@
   <!-- Sheet 1-A: Shape Tools -->
   <div class="mobile-sheet" id="mobileShapeSheet">
     <div class="sheet-head">
-      <span class="sheet-title">도형 도구</span>
+      <span class="sheet-title" data-i18n="sheetShapeTitle">도형 도구</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="mobile-tool-grid">
-      <button type="button" class="tool-btn active" data-mob-shape="rect" onclick="QSMobileShell.pickShapeTool('rect')">사각형</button>
-      <button type="button" class="tool-btn" data-mob-shape="circle" onclick="QSMobileShell.pickShapeTool('circle')">원형</button>
-      <button type="button" class="tool-btn" data-mob-shape="cloud" onclick="QSMobileShell.pickShapeTool('cloud')">구름마크</button>
+      <button type="button" class="tool-btn active" data-mob-shape="rect" onclick="QSMobileShell.pickShapeTool('rect')" data-i18n="modeRect">사각형</button>
+      <button type="button" class="tool-btn" data-mob-shape="circle" onclick="QSMobileShell.pickShapeTool('circle')" data-i18n="modeCircle">원형</button>
+      <button type="button" class="tool-btn" data-mob-shape="cloud" onclick="QSMobileShell.pickShapeTool('cloud')" data-i18n="mobCloud">구름마크</button>
     </div>
   </div>
 
   <!-- Sheet 1-B: Annotation Tools -->
   <div class="mobile-sheet" id="mobileAnnotSheet">
     <div class="sheet-head">
-      <span class="sheet-title">주석 도구</span>
+      <span class="sheet-title" data-i18n="sheetAnnotTitle">주석 도구</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="mobile-tool-grid">
-      <button type="button" class="tool-btn active" data-mob-annot="arrow" onclick="QSMobileShell.pickAnnotTool('arrow')">화살표</button>
-      <button type="button" class="tool-btn" data-mob-annot="darrow" onclick="QSMobileShell.pickAnnotTool('darrow')">양방향</button>
-      <button type="button" class="tool-btn" data-mob-annot="dim" onclick="QSMobileShell.pickAnnotTool('dim')">치수선</button>
+      <button type="button" class="tool-btn active" data-mob-annot="arrow" onclick="QSMobileShell.pickAnnotTool('arrow')" data-i18n="modeArrow">화살표</button>
+      <button type="button" class="tool-btn" data-mob-annot="darrow" onclick="QSMobileShell.pickAnnotTool('darrow')" data-i18n="mobDarrow">양방향</button>
+      <button type="button" class="tool-btn" data-mob-annot="dim" onclick="QSMobileShell.pickAnnotTool('dim')" data-i18n="modeDim">치수선</button>
     </div>
   </div>
 
   <!-- Sheet 1-C: Number Stamp Picker -->
   <div class="mobile-sheet" id="mobileNumberSheet">
     <div class="sheet-head">
-      <span class="sheet-title">순번 선택</span>
+      <span class="sheet-title" data-i18n="sheetNumberTitle">순번 선택</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="sheet-section">
@@ -584,44 +584,44 @@
   <!-- Sheet 2: Draw Style & Textbox Integrated Sheet -->
   <div class="mobile-sheet" id="mobileStyleSheet">
     <div class="sheet-head">
-      <span class="sheet-title">스타일 및 텍스트상자</span>
+      <span class="sheet-title" data-i18n="sheetStyleTitle">스타일 및 텍스트상자</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">선 색상</span>
-        <button type="button" class="tool-btn ghost" onclick="openColorPopover('penColorPicker', this, event)">상세 팔레트</button>
+        <span class="slider-label" data-i18n="lblStrokeColor">선 색상</span>
+        <button type="button" class="tool-btn ghost" onclick="openColorPopover('penColorPicker', this, event)" data-i18n="btnDetailPalette">상세 팔레트</button>
       </div>
       <div class="mobile-swatch-grid" id="mobPenSwatchGrid"></div>
       <div class="sheet-row">
-        <span class="slider-label">선 굵기</span>
+        <span class="slider-label" data-i18n="lblStrokeWidth">선 굵기</span>
         <input type="range" id="mobPenWidthSlider" min="1" max="20" value="3" style="flex:1" oninput="QSMobileShell.setPenWidth(this.value)">
         <span class="slider-val" id="mobPenWidthReadout">3px</span>
       </div>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">채우기 색상</span>
-        <button type="button" class="tool-btn ghost" onclick="openColorPopover('fillColorPicker', this, event)">상세 팔레트</button>
+        <span class="slider-label" data-i18n="lblFillColor">채우기 색상</span>
+        <button type="button" class="tool-btn ghost" onclick="openColorPopover('fillColorPicker', this, event)" data-i18n="btnDetailPalette">상세 팔레트</button>
       </div>
       <div class="mobile-swatch-grid" id="mobFillSwatchGrid"></div>
       <div class="sheet-row">
-        <span class="slider-label">불투명도</span>
+        <span class="slider-label" data-i18n="lblOpacity">불투명도</span>
         <input type="range" id="mobFillOpacitySlider" min="0" max="100" value="30" style="flex:1" oninput="QSMobileShell.setFillOpacity(this.value)">
         <span class="slider-val" id="mobFillOpacityReadout">30%</span>
       </div>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">텍스트상자 크기 (px)</span>
+        <span class="slider-label" data-i18n="lblTbSizePx">텍스트상자 크기 (px)</span>
         <input type="number" id="mobTbFontSize" class="size-input" value="24" min="10" max="150" step="2" oninput="QSMobileShell.syncTextboxFromMobile()">
       </div>
       <div class="sheet-row">
-        <span class="slider-label">테두리 표시</span>
+        <span class="slider-label" data-i18n="lblBorderShow">테두리 표시</span>
         <div class="dk-toggle" id="mobTglTbBorder" onclick="QSMobileShell.toggleTextboxFlag('chkTbBorder', 'mobTglTbBorder')"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
       </div>
       <div class="sheet-row">
-        <span class="slider-label">2단 지시선 결합</span>
+        <span class="slider-label" data-i18n="lblLeaderAttach">2단 지시선 결합</span>
         <div class="dk-toggle" id="mobTglTbLeader" onclick="QSMobileShell.toggleTextboxFlag('chkTbLeader', 'mobTglTbLeader')"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
       </div>
     </div>
@@ -630,28 +630,28 @@
   <!-- Sheet 3: Canvas & Grid Settings + 2-Step Clear -->
   <div class="mobile-sheet" id="mobileCanvasGridSheet">
     <div class="sheet-head">
-      <span class="sheet-title">캔버스 및 모눈 설정</span>
+      <span class="sheet-title" data-i18n="sheetCanvasGridTitle">캔버스 및 모눈 설정</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="sheet-section">
-      <span class="slider-label">대지 규격 (px)</span>
+      <span class="slider-label" data-i18n="lblCanvasSpecPx">대지 규격 (px)</span>
       <div class="sheet-row">
         <input type="number" id="mobCanvasW" class="dk-input tabular" value="3600">
         <span>×</span>
         <input type="number" id="mobCanvasH" class="dk-input tabular" value="2400">
-        <button type="button" class="tool-btn cta" onclick="QSMobileShell.applyMobileCanvasSize()">적용</button>
+        <button type="button" class="tool-btn cta" onclick="QSMobileShell.applyMobileCanvasSize()" data-i18n="btnApply">적용</button>
       </div>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">모눈 표시</span>
+        <span class="slider-label" data-i18n="lblShowGrid">모눈 표시</span>
         <div style="display:flex; align-items:center; gap:8px;">
           <input type="number" id="mobGridSize" class="size-input" value="36" min="2" max="5000" oninput="QSMobileShell.setGridSize(this.value)">
           <div class="dk-toggle" id="mobTglShowGrid" onclick="QSMobileShell.toggleCheckbox('chkShowGrid', 'mobTglShowGrid', true)"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
         </div>
       </div>
       <div class="sheet-row">
-        <span class="slider-label">격자 스냅</span>
+        <span class="slider-label" data-i18n="lblGridSnap">격자 스냅</span>
         <div style="display:flex; align-items:center; gap:8px;">
           <input type="number" id="mobSnapSize" class="size-input" value="36" min="1" max="5000" oninput="QSMobileShell.setSnapSize(this.value)">
           <div class="dk-toggle" id="mobTglGridSnap" onclick="QSMobileShell.toggleCheckbox('chkGridSnap', 'mobTglGridSnap', false)"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
@@ -660,11 +660,11 @@
     </div>
     <div class="sheet-section">
       <div id="mobClearStep1">
-        <button type="button" class="tool-btn danger" style="width:100%;" onclick="QSMobileShell.setClearConfirm(true)">캔버스 객체 전체 삭제</button>
+        <button type="button" class="tool-btn danger" style="width:100%;" onclick="QSMobileShell.setClearConfirm(true)" data-i18n="btnClearCanvasAll">캔버스 객체 전체 삭제</button>
       </div>
       <div id="mobClearStep2" style="display:none; gap:8px;">
-        <button type="button" class="tool-btn ghost" style="flex:1;" onclick="QSMobileShell.setClearConfirm(false)">취소</button>
-        <button type="button" class="tool-btn danger" style="flex:1;" onclick="clearCanvas(); QSMobileShell.closeAllSheets();">삭제 확인</button>
+        <button type="button" class="tool-btn ghost" style="flex:1;" onclick="QSMobileShell.setClearConfirm(false)" data-i18n="btnCancel">취소</button>
+        <button type="button" class="tool-btn danger" style="flex:1;" onclick="clearCanvas(); QSMobileShell.closeAllSheets();" data-i18n="btnConfirmDelete">삭제 확인</button>
       </div>
     </div>
   </div>
@@ -672,27 +672,27 @@
   <!-- Sheet 4: Select Filter & Object Sizing -->
   <div class="mobile-sheet" id="mobileSelectSheet">
     <div class="sheet-head">
-      <span class="sheet-title">선택 필터 및 크기</span>
+      <span class="sheet-title" data-i18n="sheetSelectTitle">선택 필터 및 크기</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">이미지 객체 선택</span>
+        <span class="slider-label" data-i18n="lblSelectImageObj">이미지 객체 선택</span>
         <div class="dk-toggle on" id="mobTglSelImg" onclick="QSMobileShell.toggleCheckbox('chkSelectImage', 'mobTglSelImg', false)"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
       </div>
       <div class="sheet-row">
-        <span class="slider-label">그리기 객체 선택</span>
+        <span class="slider-label" data-i18n="lblSelectDrawObj">그리기 객체 선택</span>
         <div class="dk-toggle on" id="mobTglSelDraw" onclick="QSMobileShell.toggleCheckbox('chkSelectDraw', 'mobTglSelDraw', false)"><div class="dk-toggle-track"><div class="dk-toggle-thumb"></div></div></div>
       </div>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">크기 (W × H px)</span>
+        <span class="slider-label" data-i18n="lblSizeWhPx">크기 (W × H px)</span>
         <input type="number" id="mobSelW" class="size-input" placeholder="-" onchange="QSMobileShell.applyMobileObjSize('w')">
         <input type="number" id="mobSelH" class="size-input" placeholder="-" onchange="QSMobileShell.applyMobileObjSize('h')">
       </div>
       <div class="sheet-row">
-        <span class="slider-label">비율 (%)</span>
+        <span class="slider-label" data-i18n="lblScalePct">비율 (%)</span>
         <input type="number" id="mobSelScale" class="size-input" value="100" step="10" onchange="QSMobileShell.applyMobileObjScale()">
       </div>
     </div>
@@ -701,29 +701,29 @@
   <!-- Sheet 5: More / File Menu Sheet -->
   <div class="mobile-sheet top-right" id="mobileMoreSheet">
     <div class="sheet-head">
-      <span class="sheet-title">작업 및 환경 설정</span>
+      <span class="sheet-title" data-i18n="sheetMoreTitle">작업 및 환경 설정</span>
       <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
     </div>
     <div class="sheet-section">
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); openSaveModal();">작업 저장 (PNG / JSON)</button>
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); triggerLoadProject();">JSON 파일 불러오기</button>
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); copyMergedImage();">병합 이미지 복사</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); openSaveModal();" data-i18n="mobSaveWork">작업 저장 (PNG / JSON)</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); triggerLoadProject();" data-i18n="mobLoadJson">JSON 파일 불러오기</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); copyMergedImage();" data-i18n="mobCopyMerged">병합 이미지 복사</button>
     </div>
     <div class="sheet-section">
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); fitToView();">화면 맞춤 (Fit to View)</button>
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); toggleCalcWindow();">계산기 열기</button>
-      <button type="button" class="tool-btn ghost fold-only-ctrl" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); toggleOrientation();">분할 방향 전환</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); fitToView();" data-i18n="mobFitView">화면 맞춤 (Fit to View)</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); toggleCalcWindow();" data-i18n="mobOpenCalc">계산기 열기</button>
+      <button type="button" class="tool-btn ghost fold-only-ctrl" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); toggleOrientation();" data-i18n="mobToggleOrient">분할 방향 전환</button>
     </div>
     <div class="sheet-section">
       <div class="sheet-row">
-        <span class="slider-label">언어 / 테마</span>
+        <span class="slider-label" data-i18n="lblLangTheme">언어 / 테마</span>
         <div style="display:flex; gap:8px;">
-          <button type="button" class="tool-btn ghost" onclick="toggleLanguage()">한/日</button>
-          <button type="button" class="tool-btn ghost" onclick="toggleTheme()">테마</button>
+          <button type="button" class="tool-btn ghost" onclick="toggleLanguage()" data-i18n="btnLangShort">한/日</button>
+          <button type="button" class="tool-btn ghost" onclick="toggleTheme()" data-i18n="btnThemeShort">테마</button>
         </div>
       </div>
       <button type="button" class="tool-btn ghost" id="btnMobUiMode" style="justify-content:flex-start;" onclick="QSMobileShell.cycleUiMode()">화면 UI: 자동</button>
-      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); openHelpModal();">단축키 및 터치 가이드</button>
+      <button type="button" class="tool-btn ghost" style="justify-content:flex-start;" onclick="QSMobileShell.closeAllSheets(); openHelpModal();" data-i18n="mobHelpGuide">단축키 및 터치 가이드</button>
     </div>
   </div>
 
@@ -941,7 +941,7 @@
     </div>
   </div>
 
-  <div class="toast" id="toastMsg">알림</div>
+  <div class="toast" id="toastMsg" data-i18n="toastDefault">알림</div>
 
   <!-- Scripts in Strict Order -->
   <script src="./js/storage-local.js"></script>
