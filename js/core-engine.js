@@ -2146,7 +2146,7 @@
     if (expand === undefined) sb.classList.toggle('collapsed');
     else if (expand) sb.classList.remove('collapsed');
     else sb.classList.add('collapsed');
-    setTimeout(() => { setSplitRatio(currentSplitRatio); }, 220);
+    setTimeout(() => { setSplitRatio(currentSplitRatio, { commit: false }); }, 220);
   }
 
   async function selectProjectFolder() {
@@ -2452,24 +2452,28 @@
   }
 
   // --- 13. v4.4 JSON 직렬화 (Personal_Notepad.html 100% 호환) ---
-  function buildProjectJsonString() {
-    commitCanvasTextEditor();
-    commitSelection();
+  function buildProjectJsonString(options = {}) {
+    const { commit = true } = options;
+    if (commit) {
+      commitCanvasTextEditor();
+      commitSelection();
+    }
     const serializedObjects = objects.map((obj) => {
-      ensureObjectLayerMeta(obj);
-      if (obj.type === 'image') {
-        let srcData = obj.srcData;
-        if (!srcData && obj.image) {
+      const entry = commit ? obj : { ...obj };
+      ensureObjectLayerMeta(entry);
+      if (entry.type === 'image') {
+        let srcData = entry.srcData;
+        if (!srcData && entry.image) {
           const tempC = document.createElement('canvas');
-          tempC.width = obj.image.width;
-          tempC.height = obj.image.height;
-          tempC.getContext('2d').drawImage(obj.image, 0, 0);
+          tempC.width = entry.image.width;
+          tempC.height = entry.image.height;
+          tempC.getContext('2d').drawImage(entry.image, 0, 0);
           srcData = tempC.toDataURL('image/png');
         }
-        const { image, ...rest } = obj;
+        const { image, ...rest } = entry;
         return { ...rest, srcData };
       }
-      return obj;
+      return entry;
     });
 
     const projectData = {
@@ -2548,7 +2552,7 @@
       global.QSStorage.setActiveSource(st.localFolderName ? 'local_folder' : 'local_draft');
       await checkSavedProjectFolder();
     }
-    setSplitRatio(currentSplitRatio);
+    setSplitRatio(currentSplitRatio, { commit: false });
   }
 
   async function handleQuickSaveShortcut() {
@@ -2698,8 +2702,9 @@
     }
   }
 
-  function setSplitRatio(ratio) {
-    commitSelection();
+  function setSplitRatio(ratio, options = {}) {
+    const { commit = true } = options;
+    if (commit) commitSelection();
     currentSplitRatio = ratio;
     updateViewLayoutButtonLabel();
     if (!global.QSMobileShell?.isMobileViewport?.()) {
@@ -4990,7 +4995,7 @@
   }
 
   window.addEventListener('resize', () => {
-    setSplitRatio(currentSplitRatio);
+    setSplitRatio(currentSplitRatio, { commit: false });
   });
 
   // --- 19. 드래그 이동형 플로팅 계산기 엔진 ---
@@ -5357,7 +5362,7 @@
 
     if (global.QSStorage?.init) {
       global.QSStorage.init({
-        getProjectJson: buildProjectJsonString,
+        getProjectJson: () => buildProjectJsonString({ commit: false }),
         getCurrentMeta: () => ({
           fileName: currentFileName,
           isDirty
