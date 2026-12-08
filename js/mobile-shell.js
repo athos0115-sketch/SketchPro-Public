@@ -1,7 +1,7 @@
 /* ==========================================================================
    Quick Sketch & Markup Pro — Mobile & Fold UI Shell Controller (Local Edition)
    Manages 3-Tier responsive shell, Dock drag-scroll, Bottom Sheet / Right Drawer,
-   Mobile popovers/sheets, Ember dirty state, and Local Folder / Autosave UI hooks.
+   Mobile popovers/sheets, Ember dirty state, and Local Folder UI hooks.
    ========================================================================== */
 
 (function () {
@@ -25,10 +25,7 @@
       btnThemeToggleTitle: '테마 전환',
       btnHelpModalTitle: '도움말',
       btnMobileMoreTitle: '더보기',
-      draftRecoveryDefault: '저장되지 않은 로컬 임시 작업이 있습니다.',
-      btnRecoverDraft: '복구하기',
-      btnDiscardDraft: '무시',
-      statusLocalDraft: '로컬 드래프트',
+      statusManualSave: '수동 저장 모드',
       statusLocalFolder: '로컬 폴더 연결됨',
       btnOpenJson: 'JSON 열기',
       btnRestoreFolderDefault: '이전 폴더 재연결',
@@ -107,10 +104,7 @@
       numberLabelPrefix: '순번',
       memoLineUnit: '줄',
       calcTabHistory: '이력',
-      calcTabKeypad: '키패드',
-      fileNewWork: '새 작업',
-      draftRecoveredToast: '임시 작업을 복구했습니다',
-      draftRecoverErrorToast: '임시 작업 복구 중 오류가 발생했습니다'
+      calcTabKeypad: '키패드'
     },
     ja: {
       btnMobileOpenProjectTitle: 'プロジェクト一覧',
@@ -125,10 +119,7 @@
       btnThemeToggleTitle: 'テーマ切替',
       btnHelpModalTitle: 'ヘルプ',
       btnMobileMoreTitle: 'その他',
-      draftRecoveryDefault: '未保存のローカル一時作業があります。',
-      btnRecoverDraft: '復元',
-      btnDiscardDraft: '破棄',
-      statusLocalDraft: 'ローカルドラフト',
+      statusManualSave: '手動保存モード',
       statusLocalFolder: 'ローカルフォルダ接続済み',
       btnOpenJson: 'JSONを開く',
       btnRestoreFolderDefault: '以前のフォルダに再接続',
@@ -207,10 +198,7 @@
       numberLabelPrefix: '番号',
       memoLineUnit: '行',
       calcTabHistory: '履歴',
-      calcTabKeypad: 'キーパッド',
-      fileNewWork: '新規作業',
-      draftRecoveredToast: '一時作業を復元しました',
-      draftRecoverErrorToast: '一時作業の復元中にエラーが発生しました'
+      calcTabKeypad: 'キーパッド'
     }
   };
 
@@ -255,7 +243,6 @@
   }
 
   let coverMemoState = 'collapsed'; // 'collapsed' | 'half' | 'full'
-  let pendingAutosaveDraft = null;
   let lastViewportWidth = window.innerWidth;
   let baseViewportHeight = window.visualViewport ? window.visualViewport.height : window.innerHeight;
 
@@ -913,7 +900,7 @@
   }
 
   /* ------------------------------------------------------------------------
-     7. Local Folder & Draft UI Bindings (QSStorage Contract)
+     7. Local Folder UI Bindings (QSStorage Contract)
      ------------------------------------------------------------------------ */
   function updateStorageStatusUI(status) {
     if (!status) return;
@@ -927,71 +914,13 @@
         badge.classList.add('connected');
         text.textContent = shellT('statusLocalFolder');
       } else {
-        text.textContent = shellT('statusLocalDraft');
+        text.textContent = shellT('statusManualSave');
       }
     }
 
     if (folderBadge) {
       folderBadge.textContent = status.localFolderName || shellT('folderUnset');
     }
-  }
-
-  function formatDraftBannerText(fileName) {
-    if (currentShellLang === 'ja') {
-      return `未保存の一時作業("${fileName}")が残っています。`;
-    }
-    return `미저장 임시 작업("${fileName}")이 남아 있습니다.`;
-  }
-
-  function showDraftRecoveryBanner(draft) {
-    pendingAutosaveDraft = draft;
-    const banner = $('draftRecoveryBanner');
-    const text = $('draftRecoveryText');
-    if (!banner) return;
-    if (text) {
-      text.textContent = draft?.fileName
-        ? formatDraftBannerText(draft.fileName)
-        : shellT('draftRecoveryDefault');
-    }
-    banner.classList.add('open');
-  }
-
-  function hideDraftRecoveryBanner() {
-    pendingAutosaveDraft = null;
-    $('draftRecoveryBanner')?.classList.remove('open');
-  }
-
-  async function recoverAutosaveDraft() {
-    const draft = pendingAutosaveDraft || (await window.QSStorage?.getAutosaveDraft?.());
-    if (draft?.projectJson && typeof window.applyLoadedProjectData === 'function') {
-      try {
-        await window.applyLoadedProjectData(draft.projectJson);
-        if (draft.fileName && $('activeFileNameText')) $('activeFileNameText').textContent = draft.fileName;
-        if (window.QSStorage?.setCurrentFileMeta) {
-          window.QSStorage.setCurrentFileMeta({
-            fileName: draft.fileName || shellT('fileNewWork'),
-            sourceType: draft.sourceType || 'local_draft',
-            isDirty: Boolean(draft.isDirty)
-          });
-        }
-        hideDraftRecoveryBanner();
-        syncState();
-        if (typeof window.showToast === 'function') {
-          window.showToast(shellT('draftRecoveredToast'));
-        }
-      } catch (err) {
-        if (typeof window.showToast === 'function') {
-          window.showToast(shellT('draftRecoverErrorToast'));
-        }
-      }
-      return;
-    }
-    hideDraftRecoveryBanner();
-  }
-
-  async function discardAutosaveDraft() {
-    await window.QSStorage?.clearAutosaveDraft?.();
-    hideDraftRecoveryBanner();
   }
 
   async function refreshActiveSourceFiles() {
@@ -1035,12 +964,6 @@
     if (calcBtn) {
       const showHist = Boolean($('calcFloatingWin')?.classList.contains('mobile-show-history'));
       calcBtn.textContent = showHist ? shellT('calcTabKeypad') : shellT('calcTabHistory');
-    }
-
-    if ($('draftRecoveryBanner')?.classList.contains('open') && $('draftRecoveryText')) {
-      $('draftRecoveryText').textContent = pendingAutosaveDraft?.fileName
-        ? formatDraftBannerText(pendingAutosaveDraft.fileName)
-        : shellT('draftRecoveryDefault');
     }
 
     if (window.QSStorage?.getStatus) {
@@ -1118,10 +1041,6 @@
     updateMemoLineCount,
     setDirtyIndicatorState,
     toggleCalcMobileHistory,
-    showDraftRecoveryBanner,
-    hideDraftRecoveryBanner,
-    recoverAutosaveDraft,
-    discardAutosaveDraft,
     refreshActiveSourceFiles
   };
 

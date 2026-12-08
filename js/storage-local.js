@@ -1,8 +1,8 @@
 /**
- * Quick Sketch Pro (Public Local Edition) - Storage, Autosave & Local Folder Sync Module
- * - IndexedDB QuickSketchProjectDB v2 (FolderHandles + ProjectDrafts)
+ * Quick Sketch Pro (Public Local Edition) - Storage & Local Folder Sync Module
+ * - IndexedDB QuickSketchProjectDB v2 (FolderHandles)
  * - File System Access API (showDirectoryPicker) local folder sync
- * - Debounced autosave (1000ms), visibilitychange/pagehide flush, beforeunload dirty guard
+ * - Manual save / load only (beforeunload dirty guard)
  * - Zero external network requests (local_folder / local_draft only)
  */
 (function (global) {
@@ -13,14 +13,10 @@
   const STORE_HANDLES = 'FolderHandles';
   const STORE_DRAFTS = 'ProjectDrafts';
   const HANDLE_KEY_LAST_DIR = 'lastProjectDir';
-  const AUTOSAVE_ID = 'current_autosave';
-  const AUTOSAVE_DEBOUNCE_MS = 1000;
 
   const LS_ACTIVE_SOURCE = 'qs_active_source';
 
   let dbPromise = null;
-  let autosaveTimer = null;
-  let autosavePromise = null;
   let lifecycleBound = false;
 
   let localDirHandle = null;
@@ -29,7 +25,6 @@
   const listeners = new Set();
 
   const callbacks = {
-    getProjectJson: null,
     getCurrentMeta: null,
     onStatusChange: null
   };
@@ -42,7 +37,6 @@
     activeSource: normalizeSourceType(readLocalStorage(LS_ACTIVE_SOURCE)),
     currentFileName: null,
     isDirty: false,
-    lastAutosaveAt: null,
     lastError: null
   };
 
@@ -90,7 +84,6 @@
       localFolderName: localDirHandle ? localDirHandle.name : null,
       activeSource: state.activeSource,
       currentFileName: state.currentFileName,
-      lastAutosaveAt: state.lastAutosaveAt,
       isDirty: Boolean(state.isDirty),
       lastError: state.lastError
     };
@@ -201,216 +194,9 @@
     });
   }
 
-  async function idbDelete(storeName, key) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, 'readwrite');
-      const req = tx.objectStore(storeName).delete(key);
-      req.onsuccess = () => resolve();
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  async function idbGetAll(storeName) {
-    const db = await openDB();
-    return new Promise((resolve, reject) => {
-      const tx = db.transaction(storeName, 'readonly');
-      const req = tx.objectStore(storeName).getAll();
-      req.onsuccess = () => resolve(Array.isArray(req.result) ? req.result : []);
-      req.onerror = () => reject(req.error);
-    });
-  }
-
-  // --- Autosave & ProjectDrafts ---
-  function buildAutosaveRecord(explicitPayload) {
-    const payload = (explicitPayload && typeof explicitPayload === 'object') ? explicitPayload : {};
-    const externalMeta = (typeof callbacks.getCurrentMeta === 'function')
-      ? (callbacks.getCurrentMeta() || {})
-      : {};
-
-    let projectJson = payload.projectJson;
-    if (typeof projectJson !== 'string' && typeof callbacks.getProjectJson === 'function') {
-      try {
-        projectJson = callbacks.getProjectJson();
-      } catch (err) {
-        console.warn('[QSStorage] getProjectJson failed:', err);
-        return null;
-      }
-    }
-    if (typeof projectJson !== 'string' || !projectJson) {
-      return null;
-    }
-
-    const isDirty = ('isDirty' in payload)
-      ? Boolean(payload.isDirty)
-      : (('isDirty' in externalMeta) ? Boolean(externalMeta.isDirty) : state.isDirty);
-
-    return {
-      id: AUTOSAVE_ID,
-      fileName: ('fileName' in payload) ? payload.fileName : (externalMeta.fileName ?? state.currentFileName ?? null),
-      sourceType: normalizeSourceType(payload.sourceType || externalMeta.sourceType || state.activeSource),
-      updatedAt: Date.now(),
-      isDirty,
-      projectJson
-    };
-  }
-
-  function scheduleAutosave(explicitPayload) {
-    if (autosaveTimer) {
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-    }
-    autosaveTimer = setTimeout(() => {
-      autosaveTimer = null;
-      flushAutosave(explicitPayload).catch((err) => {
-        console.warn('[QSStorage] debounced autosave failed:', err);
-      });
-    }, AUTOSAVE_DEBOUNCE_MS);
-  }
-
-  async function flushAutosave(explicitPayload) {
-    if (autosaveTimer) {
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-    }
-    const record = buildAutosaveRecord(explicitPayload);
-    if (!record) return null;
-
-    const writeTask = (async () => {
-      try {
-        await idbPut(STORE_DRAFTS, record);
-        state.lastAutosaveAt = record.updatedAt;
-        emitStatus();
-        return record;
-      } catch (err) {
-        console.warn('[QSStorage] flushAutosave failed:', err);
-        return null;
-      }
-    })();
-
-    autosavePromise = writeTask;
-    return writeTask;
-  }
-
-  function setDirty(dirty, explicitPayload) {
+  function setDirty(dirty) {
     state.isDirty = Boolean(dirty);
-    if (state.isDirty) {
-      scheduleAutosave(explicitPayload);
-    } else {
-      if (autosaveTimer) {
-        clearTimeout(autosaveTimer);
-        autosaveTimer = null;
-      }
-      if (explicitPayload && typeof explicitPayload === 'object') {
-        flushAutosave({ ...explicitPayload, isDirty: false }).catch(() => {});
-      } else {
-        flushAutosave({ isDirty: false }).catch(() => {});
-      }
-    }
     emitStatus();
-  }
-
-  function hasMeaningfulProjectContent(projectJson) {
-    if (typeof projectJson !== 'string' || !projectJson.trim()) return false;
-    try {
-      const parsed = JSON.parse(projectJson);
-      if (Array.isArray(parsed.objects) && parsed.objects.length > 0) return true;
-      if (typeof parsed.memoHtml === 'string') {
-        const plain = parsed.memoHtml.replace(/<[^>]*>/g, '').replace(/&nbsp;/gi, ' ').trim();
-        if (plain.length > 0) return true;
-      }
-      return false;
-    } catch (_) {
-      return false;
-    }
-  }
-
-  async function getAutosaveDraft() {
-    try {
-      return await idbGet(STORE_DRAFTS, AUTOSAVE_ID);
-    } catch (err) {
-      console.warn('[QSStorage] getAutosaveDraft failed:', err);
-      return null;
-    }
-  }
-
-  async function hasRecoverableDraft() {
-    const draft = await getAutosaveDraft();
-    if (!draft || typeof draft.projectJson !== 'string' || !draft.projectJson.trim()) {
-      return false;
-    }
-    if (!draft.isDirty) {
-      return false;
-    }
-    return hasMeaningfulProjectContent(draft.projectJson) || Boolean(draft.fileName);
-  }
-
-  async function clearAutosaveDraft() {
-    if (autosaveTimer) {
-      clearTimeout(autosaveTimer);
-      autosaveTimer = null;
-    }
-    try {
-      await idbDelete(STORE_DRAFTS, AUTOSAVE_ID);
-    } catch (err) {
-      console.warn('[QSStorage] clearAutosaveDraft failed:', err);
-    }
-  }
-
-  async function saveLocalDraft(draftInput) {
-    const input = draftInput && typeof draftInput === 'object' ? draftInput : {};
-    const projectJson = typeof input.projectJson === 'string'
-      ? input.projectJson
-      : (typeof callbacks.getProjectJson === 'function' ? callbacks.getProjectJson() : '');
-    if (!projectJson) {
-      throw new Error('저장할 프로젝트 데이터가 없습니다.');
-    }
-    const id = input.id && input.id !== AUTOSAVE_ID
-      ? String(input.id)
-      : `draft_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
-    const record = {
-      id,
-      fileName: input.fileName || state.currentFileName || `Draft_${formatTimestamp()}.json`,
-      sourceType: 'local_draft',
-      updatedAt: Date.now(),
-      isDirty: Boolean(input.isDirty),
-      projectJson
-    };
-    await idbPut(STORE_DRAFTS, record);
-    emitStatus();
-    return record;
-  }
-
-  async function listLocalDrafts() {
-    try {
-      const all = await idbGetAll(STORE_DRAFTS);
-      return all
-        .filter((d) => d && d.id && d.id !== AUTOSAVE_ID)
-        .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
-    } catch (err) {
-      console.warn('[QSStorage] listLocalDrafts failed:', err);
-      return [];
-    }
-  }
-
-  async function loadLocalDraft(id) {
-    if (!id) return null;
-    try {
-      return await idbGet(STORE_DRAFTS, id);
-    } catch (err) {
-      console.warn('[QSStorage] loadLocalDraft failed:', err);
-      return null;
-    }
-  }
-
-  async function deleteLocalDraft(id) {
-    if (!id) return;
-    try {
-      await idbDelete(STORE_DRAFTS, id);
-      emitStatus();
-    } catch (err) {
-      console.warn('[QSStorage] deleteLocalDraft failed:', err);
-    }
   }
 
   function formatTimestamp() {
@@ -576,12 +362,6 @@
         localFileHandle: handle,
         isDirty: false
       });
-      await flushAutosave({
-        fileName: finalName,
-        sourceType: 'local_folder',
-        isDirty: false,
-        projectJson: jsonString
-      });
       return { ok: true, fileName: finalName, handle };
     } catch (err) {
       return { ok: false, error: err ? err.message : '로컬 파일 저장에 실패했습니다.' };
@@ -636,28 +416,13 @@
     }
   }
 
-  // --- Lifecycle Guards (visibilitychange, pagehide, beforeunload, online/offline) ---
+  // --- Lifecycle Guards (beforeunload, online/offline) ---
   function bindLifecycleListeners() {
     if (lifecycleBound) return;
     lifecycleBound = true;
 
-    if (global.document) {
-      global.document.addEventListener('visibilitychange', () => {
-        if (global.document.visibilityState === 'hidden' && (state.isDirty || autosaveTimer)) {
-          flushAutosave().catch(() => {});
-        }
-      });
-    }
-
-    global.addEventListener('pagehide', () => {
-      if (state.isDirty || autosaveTimer) {
-        flushAutosave().catch(() => {});
-      }
-    });
-
     global.addEventListener('beforeunload', (e) => {
       if (state.isDirty) {
-        flushAutosave().catch(() => {});
         e.preventDefault();
         e.returnValue = '';
       }
@@ -673,7 +438,6 @@
   }
 
   function init(options = {}) {
-    if (typeof options.getProjectJson === 'function') callbacks.getProjectJson = options.getProjectJson;
     if (typeof options.getCurrentMeta === 'function') callbacks.getCurrentMeta = options.getCurrentMeta;
     if (typeof options.onStatusChange === 'function') callbacks.onStatusChange = options.onStatusChange;
 
@@ -694,17 +458,6 @@
     getCurrentFileMeta,
     setDirty,
     isOnline,
-
-    // IndexedDB Autosave & Local Drafts
-    scheduleAutosave,
-    flushAutosave,
-    getAutosaveDraft,
-    hasRecoverableDraft,
-    clearAutosaveDraft,
-    saveLocalDraft,
-    listLocalDrafts,
-    loadLocalDraft,
-    deleteLocalDraft,
 
     // Local Folder (File System Access API)
     isLocalFolderSupported,
