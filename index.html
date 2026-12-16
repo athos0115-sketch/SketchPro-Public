@@ -256,7 +256,25 @@
               </div>
 
               <div class="inspector-pill" id="drawToolsSubgroup">
-                <button type="button" class="tool-btn active" id="btnModeFree" onclick="setDrawMode('free')" data-i18n="modeFree" data-i18n-title="modeFreeTitle" title="Shift=직선">선분</button>
+                <div class="tool-dropdown-wrap" id="lineDropdownWrap">
+                  <button type="button" class="tool-btn active" id="btnModeFree" onclick="onLineGroupButtonClick(event)" data-i18n-title="modeFreeTitle" title="Shift=직선">
+                    <span id="lblGroupLineText">선분: 실선</span> <span>▾</span>
+                  </button>
+                  <div class="tool-dropdown-menu" id="lineDropdownMenu">
+                    <button type="button" class="tool-dd-item line-style-item active" id="ddItemLineSolid" onclick="selectLineStyle('solid', event)">
+                      <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                      <span data-i18n="lineStyleSolid">실선</span>
+                    </button>
+                    <button type="button" class="tool-dd-item line-style-item" id="ddItemLineDashed" onclick="selectLineStyle('dashed', event)">
+                      <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round"/></svg>
+                      <span data-i18n="lineStyleDashed">점선</span>
+                    </button>
+                    <button type="button" class="tool-dd-item line-style-item" id="ddItemLineDashdot" onclick="selectLineStyle('dashdot', event)">
+                      <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="9 3.5 1.5 3.5" stroke-linecap="round"/></svg>
+                      <span data-i18n="lineStyleDashdot">일점쇄선</span>
+                    </button>
+                  </div>
+                </div>
 
                 <div class="tool-dropdown-wrap" id="shapeDropdownWrap">
                   <button type="button" class="tool-btn" id="btnGroupShape" onclick="onShapeGroupButtonClick(event)">
@@ -312,6 +330,21 @@
                 <span class="slider-label" data-i18n="lblObjScale">비율</span>
                 <input type="number" id="selScaleInput" class="size-input small" value="100" min="5" max="1000" step="10" disabled onchange="applyDirectScalePercent()" onkeydown="if(event.key==='Enter') applyDirectScalePercent()">
                 <span class="slider-label">%</span>
+                <div class="divider"></div>
+                <div class="line-style-seg" id="selLineStyleGroup">
+                  <button type="button" class="tool-btn line-style-btn active" id="btnSelLineSolid" onclick="selectLineStyle('solid', event)" data-i18n-title="lineStyleSolid" title="실선">
+                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                    <span data-i18n="lineStyleSolid">실선</span>
+                  </button>
+                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineDashed" onclick="selectLineStyle('dashed', event)" data-i18n-title="lineStyleDashed" title="점선">
+                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3.5" stroke-linecap="round"/></svg>
+                    <span data-i18n="lineStyleDashed">점선</span>
+                  </button>
+                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineDashdot" onclick="selectLineStyle('dashdot', event)" data-i18n-title="lineStyleDashdot" title="일점쇄선">
+                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
+                    <span data-i18n="lineStyleDashdot">일점쇄선</span>
+                  </button>
+                </div>
               </div>
 
               <div class="inspector-pill">
@@ -372,7 +405,7 @@
 
               <!-- Draw Group (Unified Cover + Fold Decomposed Buttons) -->
               <div class="dock-group" id="mobDockDrawGroup">
-                <button type="button" class="tool-btn active" id="btnMobFree" onclick="setDrawMode('free')" data-i18n="modeFree">선분</button>
+                <button type="button" class="tool-btn active" id="btnMobFree" onclick="QSMobileShell.openSheet('mobileLineStyleSheet')">선분: 실선 ▾</button>
                 <button type="button" class="tool-btn" id="btnMobShape" onclick="QSMobileShell.openSheet('mobileShapeSheet')">도형: 사각형 ▾</button>
                 <button type="button" class="tool-btn" id="btnMobAnnot" onclick="QSMobileShell.openSheet('mobileAnnotSheet')">주석: 화살표 ▾</button>
                 <button type="button" class="tool-btn" id="btnMobNumber" onclick="QSMobileShell.openSheet('mobileNumberSheet')">순번 ① ▾</button>
@@ -535,6 +568,28 @@
   <!-- Mobile & Fold Secondary Popovers / Sheets (NO Warm Rim-Light) -->
   <div class="mobile-sheet-backdrop" id="mobileSheetBackdrop" onclick="QSMobileShell.closeAllSheets()"></div>
 
+  <!-- Sheet 1-0: Line Style Tools -->
+  <div class="mobile-sheet" id="mobileLineStyleSheet">
+    <div class="sheet-head">
+      <span class="sheet-title" data-i18n="sheetLineStyleTitle">선분 스타일</span>
+      <button type="button" class="tool-btn" onclick="QSMobileShell.closeAllSheets()">✕</button>
+    </div>
+    <div class="mobile-tool-grid">
+      <button type="button" class="tool-btn active mobile-line-btn" data-mob-linestyle="solid" onclick="QSMobileShell.pickLineStyle('solid')">
+        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <span data-i18n="lineStyleSolid">실선</span>
+      </button>
+      <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="dashed" onclick="QSMobileShell.pickLineStyle('dashed')">
+        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4" stroke-linecap="round"/></svg>
+        <span data-i18n="lineStyleDashed">점선</span>
+      </button>
+      <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="dashdot" onclick="QSMobileShell.pickLineStyle('dashdot')">
+        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="9 3.5 1.5 3.5" stroke-linecap="round"/></svg>
+        <span data-i18n="lineStyleDashdot">일점쇄선</span>
+      </button>
+    </div>
+  </div>
+
   <!-- Sheet 1-A: Shape Tools -->
   <div class="mobile-sheet" id="mobileShapeSheet">
     <div class="sheet-head">
@@ -588,6 +643,23 @@
         <span class="slider-label" data-i18n="lblStrokeWidth">선 굵기</span>
         <input type="range" id="mobPenWidthSlider" min="1" max="20" value="3" style="flex:1" oninput="QSMobileShell.setPenWidth(this.value)">
         <span class="slider-val" id="mobPenWidthReadout">3px</span>
+      </div>
+      <div class="sheet-row">
+        <span class="slider-label" data-i18n="lblLineStyle">선 종류</span>
+        <div class="mobile-line-seg">
+          <button type="button" class="tool-btn active mobile-line-btn" data-mob-linestyle="solid" onclick="QSMobileShell.pickLineStyle('solid')">
+            <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <span data-i18n="lineStyleSolid">실선</span>
+          </button>
+          <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="dashed" onclick="QSMobileShell.pickLineStyle('dashed')">
+            <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3.5" stroke-linecap="round"/></svg>
+            <span data-i18n="lineStyleDashed">점선</span>
+          </button>
+          <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="dashdot" onclick="QSMobileShell.pickLineStyle('dashdot')">
+            <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
+            <span data-i18n="lineStyleDashdot">일점쇄선</span>
+          </button>
+        </div>
       </div>
     </div>
     <div class="sheet-section">

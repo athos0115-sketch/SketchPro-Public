@@ -83,6 +83,9 @@
       tabDraw: '그리기',
       tabSelect: '선택/이동',
       modeFree: '선분',
+      lineStyleSolid: '실선',
+      lineStyleDashed: '점선',
+      lineStyleDashdot: '일점쇄선',
       groupShape: '도형',
       groupAnnot: '주석',
       modeArrow: '화살표',
@@ -234,6 +237,9 @@
       tabDraw: '描画',
       tabSelect: '選択/移動',
       modeFree: '線分',
+      lineStyleSolid: '実線',
+      lineStyleDashed: '点線',
+      lineStyleDashdot: '一点鎖線',
       groupShape: '図形',
       groupAnnot: '注釈',
       modeArrow: '矢印',
@@ -503,6 +509,29 @@
   let lastDrawSubMode = 'free';
   let lastShapeSubMode = 'rect';
   let lastAnnotSubMode = 'arrow';
+  let currentLineStyle = 'solid';
+
+  const LINE_STYLE_SHAPE_MODES = new Set(['line', 'rect', 'circle', 'cloud', 'arrow', 'darrow', 'dim']);
+
+  function normalizeLineStyle(style) {
+    return (style === 'dashed' || style === 'dashdot') ? style : 'solid';
+  }
+
+  function isLineStyleSupportedObject(obj) {
+    return Boolean(obj && (obj.type === 'path' || (obj.type === 'shape' && LINE_STYLE_SHAPE_MODES.has(obj.shapeMode))));
+  }
+
+  function getLineDashPattern(style, lineWidth) {
+    const lw = Math.max(1, Number(lineWidth) || 3);
+    const norm = normalizeLineStyle(style);
+    if (norm === 'dashed') return [lw * 3.5, lw * 3];
+    if (norm === 'dashdot') return [lw * 5, lw * 2.8, lw * 0.6, lw * 2.8];
+    return [];
+  }
+
+  function getCurrentLineStyle() {
+    return currentLineStyle;
+  }
   let penWidth = 3;
   let penColor = '#f2f3f5';
   let fillColor = '#60a5fa';
@@ -1472,16 +1501,23 @@
   }
 
   function closeDrawToolDropdowns() {
+    document.getElementById('lineDropdownMenu')?.classList.remove('open');
     document.getElementById('shapeDropdownMenu')?.classList.remove('open');
     document.getElementById('annotDropdownMenu')?.classList.remove('open');
   }
 
   function updateDrawToolGroupButtons() {
+    const lineLbl = document.getElementById('lblGroupLineText');
     const shapeBtn = document.getElementById('btnGroupShape');
     const shapeLbl = document.getElementById('lblGroupShapeText');
     const annotBtn = document.getElementById('btnGroupAnnot');
     const annotLbl = document.getElementById('lblGroupAnnotText');
 
+    const lineStyleNameMap = {
+      solid: t('lineStyleSolid'),
+      dashed: t('lineStyleDashed'),
+      dashdot: t('lineStyleDashdot')
+    };
     const shapeNameMap = {
       rect: t('modeRect'),
       circle: t('modeCircle'),
@@ -1493,10 +1529,21 @@
       dim: t('modeDim')
     };
 
+    if (lineLbl) lineLbl.textContent = `${t('modeFree')}: ${lineStyleNameMap[currentLineStyle] || lineStyleNameMap.solid}`;
     if (shapeLbl) shapeLbl.textContent = `${t('groupShape')}: ${shapeNameMap[lastShapeSubMode] || shapeNameMap.rect}`;
     if (annotLbl) annotLbl.textContent = `${t('groupAnnot')}: ${annotNameMap[lastAnnotSubMode] || annotNameMap.arrow}`;
     if (shapeBtn) shapeBtn.classList.toggle('active', drawMode !== 'select' && SHAPE_MODES.includes(drawMode));
     if (annotBtn) annotBtn.classList.toggle('active', drawMode !== 'select' && ANNOT_MODES.includes(drawMode));
+
+    [
+      ['solid', 'ddItemLineSolid', 'btnSelLineSolid'],
+      ['dashed', 'ddItemLineDashed', 'btnSelLineDashed'],
+      ['dashdot', 'ddItemLineDashdot', 'btnSelLineDashdot']
+    ].forEach(([key, ddId, selId]) => {
+      const isActive = currentLineStyle === key;
+      document.getElementById(ddId)?.classList.toggle('active', isActive);
+      document.getElementById(selId)?.classList.toggle('active', isActive);
+    });
 
     document.getElementById('ddItemRect')?.classList.toggle('active', lastShapeSubMode === 'rect');
     document.getElementById('ddItemCircle')?.classList.toggle('active', lastShapeSubMode === 'circle');
@@ -1506,9 +1553,45 @@
     document.getElementById('ddItemDim')?.classList.toggle('active', lastAnnotSubMode === 'dim');
   }
 
+  function onLineGroupButtonClick(ev) {
+    if (ev) ev.stopPropagation();
+    const lMenu = document.getElementById('lineDropdownMenu');
+    document.getElementById('shapeDropdownMenu')?.classList.remove('open');
+    document.getElementById('annotDropdownMenu')?.classList.remove('open');
+    closeAllExtraDropdowns();
+    const wasOpen = lMenu?.classList.contains('open');
+    if (drawMode !== 'free') {
+      setDrawMode('free');
+      lMenu?.classList.add('open');
+    } else {
+      lMenu?.classList.toggle('open', !wasOpen);
+    }
+  }
+
+  function selectLineStyle(style, ev) {
+    if (ev) ev.stopPropagation();
+    currentLineStyle = normalizeLineStyle(style);
+    const selectedLines = (drawMode === 'select') ? selectedObjs.filter(isLineStyleSupportedObject) : [];
+    if (selectedLines.length > 0) {
+      saveHistory();
+      selectedLines.forEach((o) => {
+        o.lineStyle = currentLineStyle;
+      });
+      markDirty();
+      requestRender();
+    } else if (!LINE_STYLE_SHAPE_MODES.has(drawMode)) {
+      setDrawMode('free');
+    }
+    updateDrawToolGroupButtons();
+    updateStatusHint();
+    if (global.QSMobileShell?.syncState) global.QSMobileShell.syncState();
+    closeDrawToolDropdowns();
+  }
+
   function onShapeGroupButtonClick(ev) {
     if (ev) ev.stopPropagation();
     const sMenu = document.getElementById('shapeDropdownMenu');
+    document.getElementById('lineDropdownMenu')?.classList.remove('open');
     document.getElementById('annotDropdownMenu')?.classList.remove('open');
     closeAllExtraDropdowns();
     const wasOpen = sMenu?.classList.contains('open');
@@ -1530,6 +1613,7 @@
   function onAnnotGroupButtonClick(ev) {
     if (ev) ev.stopPropagation();
     const aMenu = document.getElementById('annotDropdownMenu');
+    document.getElementById('lineDropdownMenu')?.classList.remove('open');
     document.getElementById('shapeDropdownMenu')?.classList.remove('open');
     closeAllExtraDropdowns();
     const wasOpen = aMenu?.classList.contains('open');
@@ -3090,46 +3174,49 @@
 
   function drawObject(targetCtx, obj) {
     targetCtx.save();
-    const mx = obj.moveX || 0;
-    const my = obj.moveY || 0;
-    const fonts = getCanvasFontFamilies();
+    try {
+      const mx = obj.moveX || 0;
+      const my = obj.moveY || 0;
+      const fonts = getCanvasFontFamilies();
 
-    if (obj.type === 'image') {
-      if (obj.image) {
-        targetCtx.drawImage(obj.image, obj.startX + mx, obj.startY + my, obj.imgW, obj.imgH);
-      }
-    } else if (obj.type === 'path') {
-      targetCtx.strokeStyle = obj.penColor;
-      targetCtx.lineWidth = obj.penWidth;
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
-      targetCtx.beginPath();
-      for (let i = 0; i < obj.points.length; i++) {
-        const pt = obj.points[i];
-        if (i === 0) targetCtx.moveTo(pt.x + mx, pt.y + my);
-        else targetCtx.lineTo(pt.x + mx, pt.y + my);
-      }
-      targetCtx.stroke();
-    } else {
-      const sx = obj.startX + mx;
-      const sy = obj.startY + my;
-      const ex = obj.endX + mx;
-      const ey = obj.endY + my;
-      targetCtx.strokeStyle = obj.penColor;
-      targetCtx.lineWidth = obj.penWidth;
-      targetCtx.lineCap = 'round';
-      targetCtx.lineJoin = 'round';
-
-      const fColor = obj.fillColor !== undefined ? obj.fillColor : fillColor;
-      const fOpacity = obj.fillOpacity !== undefined ? obj.fillOpacity : fillOpacity;
-      targetCtx.fillStyle = hexToRgbA(fColor, fOpacity);
-
-      targetCtx.beginPath();
-      if (obj.shapeMode === 'line') {
-        targetCtx.moveTo(sx, sy);
-        targetCtx.lineTo(ex, ey);
+      if (obj.type === 'image') {
+        if (obj.image) {
+          targetCtx.drawImage(obj.image, obj.startX + mx, obj.startY + my, obj.imgW, obj.imgH);
+        }
+      } else if (obj.type === 'path') {
+        targetCtx.strokeStyle = obj.penColor;
+        targetCtx.lineWidth = obj.penWidth;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+        targetCtx.beginPath();
+        for (let i = 0; i < obj.points.length; i++) {
+          const pt = obj.points[i];
+          if (i === 0) targetCtx.moveTo(pt.x + mx, pt.y + my);
+          else targetCtx.lineTo(pt.x + mx, pt.y + my);
+        }
         targetCtx.stroke();
-      } else if (obj.shapeMode === 'arrow') {
+      } else {
+        const sx = obj.startX + mx;
+        const sy = obj.startY + my;
+        const ex = obj.endX + mx;
+        const ey = obj.endY + my;
+        targetCtx.strokeStyle = obj.penColor;
+        targetCtx.lineWidth = obj.penWidth;
+        targetCtx.lineCap = 'round';
+        targetCtx.lineJoin = 'round';
+
+        const fColor = obj.fillColor !== undefined ? obj.fillColor : fillColor;
+        const fOpacity = obj.fillOpacity !== undefined ? obj.fillOpacity : fillOpacity;
+        targetCtx.fillStyle = hexToRgbA(fColor, fOpacity);
+
+        targetCtx.beginPath();
+        if (obj.shapeMode === 'line') {
+          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+          targetCtx.moveTo(sx, sy);
+          targetCtx.lineTo(ex, ey);
+          targetCtx.stroke();
+        } else if (obj.shapeMode === 'arrow') {
         const dx = ex - sx;
         const dy = ey - sy;
         const dist = Math.hypot(dx, dy);
@@ -3146,14 +3233,17 @@
           if (dist > setback) {
             targetCtx.lineCap = 'butt';
             targetCtx.lineWidth = w;
+            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w));
             targetCtx.beginPath();
             targetCtx.moveTo(sx, sy);
             targetCtx.lineTo(ex - setback * Math.cos(angle), ey - setback * Math.sin(angle));
             targetCtx.stroke();
+            targetCtx.setLineDash([]);
             targetCtx.beginPath();
             targetCtx.arc(sx, sy, w / 2, 0, Math.PI * 2);
             targetCtx.fill();
           }
+          targetCtx.setLineDash([]);
           const notchDepth = headHeight * 0.85;
           targetCtx.beginPath();
           targetCtx.moveTo(ex, ey);
@@ -3184,6 +3274,7 @@
             const perpX = -Math.sin(angle) * extHalfLen;
             const perpY = Math.cos(angle) * extHalfLen;
             targetCtx.save();
+            targetCtx.setLineDash([]);
             targetCtx.lineCap = 'round';
             targetCtx.lineWidth = Math.max(1.5, w * 0.85);
             targetCtx.beginPath();
@@ -3198,12 +3289,15 @@
           if (dist > setback * 2) {
             targetCtx.lineCap = 'butt';
             targetCtx.lineWidth = w;
+            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w));
             targetCtx.beginPath();
             targetCtx.moveTo(sx + setback * Math.cos(angle), sy + setback * Math.sin(angle));
             targetCtx.lineTo(ex - setback * Math.cos(angle), ey - setback * Math.sin(angle));
             targetCtx.stroke();
+            targetCtx.setLineDash([]);
           }
 
+          targetCtx.setLineDash([]);
           const notchDepth = headHeight * 0.85;
           targetCtx.beginPath();
           targetCtx.moveTo(ex, ey);
@@ -3224,6 +3318,7 @@
       } else if (obj.shapeMode === 'rect') {
         targetCtx.rect(sx, sy, ex - sx, ey - sy);
         if (fOpacity > 0) targetCtx.fill();
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
         targetCtx.stroke();
       } else if (obj.shapeMode === 'cloud') {
         const x1 = Math.min(sx, ex);
@@ -3260,6 +3355,7 @@
           });
           targetCtx.closePath();
           if (fOpacity > 0) targetCtx.fill();
+          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', strokeW));
           targetCtx.stroke();
         }
       } else if (obj.shapeMode === 'circle') {
@@ -3269,6 +3365,7 @@
           targetCtx.arc(sx, sy, Math.hypot(ex - sx, ey - sy), 0, Math.PI * 2);
         }
         if (fOpacity > 0) targetCtx.fill();
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
         targetCtx.stroke();
       } else if (obj.shapeMode === 'number') {
         const b = getObjectBounds(obj);
@@ -3319,7 +3416,10 @@
         targetCtx.restore();
       }
     }
-    targetCtx.restore();
+    } finally {
+      targetCtx.setLineDash([]);
+      targetCtx.restore();
+    }
   }
 
   function syncToolbarWithSelection() {
@@ -3366,8 +3466,13 @@
       if (nSel) nSel.value = primary.numberVal;
       if (mSel) mSel.value = primary.numberVal;
     }
+    if (isLineStyleSupportedObject(primary)) {
+      currentLineStyle = normalizeLineStyle(primary.lineStyle);
+      updateDrawToolGroupButtons();
+    }
     updateAllColorSwatchButtons();
     updateStatusHint();
+    if (global.QSMobileShell?.syncState) global.QSMobileShell.syncState();
   }
 
   function commitSelection() {
@@ -3400,6 +3505,20 @@
       statusHint.textContent = t('statusEraserMode');
     } else if (drawMode === 'textbox') {
       statusHint.textContent = t('statusTextboxMode');
+    } else if (drawMode === 'free' || LINE_STYLE_SHAPE_MODES.has(drawMode)) {
+      const lineStyleKey = currentLineStyle === 'dashed'
+        ? 'lineStyleDashed'
+        : (currentLineStyle === 'dashdot' ? 'lineStyleDashdot' : 'lineStyleSolid');
+      const modeNameMap = {
+        free: t('modeFree'),
+        rect: t('modeRect'),
+        circle: t('modeCircle'),
+        cloud: t('modeCloud'),
+        arrow: t('modeArrow'),
+        darrow: t('modeDarrow'),
+        dim: t('modeDim')
+      };
+      statusHint.textContent = `${t('statusDrawMode')} · ${modeNameMap[drawMode] || t('modeFree')}(${t(lineStyleKey)})`;
     } else {
       statusHint.textContent = t('statusDrawMode');
     }
@@ -3471,17 +3590,22 @@
     if (isDrawing) {
       if (drawMode === 'free' && !isShiftPressed) {
         ctx.save();
-        ctx.strokeStyle = penColor;
-        ctx.lineWidth = penWidth;
-        ctx.lineCap = 'round';
-        ctx.lineJoin = 'round';
-        ctx.beginPath();
-        for (let i = 0; i < currentPath.length; i++) {
-          if (i === 0) ctx.moveTo(currentPath[i].x, currentPath[i].y);
-          else ctx.lineTo(currentPath[i].x, currentPath[i].y);
+        try {
+          ctx.strokeStyle = penColor;
+          ctx.lineWidth = penWidth;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.setLineDash(getLineDashPattern(currentLineStyle, penWidth));
+          ctx.beginPath();
+          for (let i = 0; i < currentPath.length; i++) {
+            if (i === 0) ctx.moveTo(currentPath[i].x, currentPath[i].y);
+            else ctx.lineTo(currentPath[i].x, currentPath[i].y);
+          }
+          ctx.stroke();
+        } finally {
+          ctx.setLineDash([]);
+          ctx.restore();
         }
-        ctx.stroke();
-        ctx.restore();
       } else if (drawMode === 'textbox') {
         ctx.save();
         ctx.strokeStyle = canvasTextColor;
@@ -3501,6 +3625,7 @@
         drawObject(ctx, {
           type: 'shape',
           shapeMode: cMode,
+          ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? { lineStyle: currentLineStyle } : {}),
           startX: startWorldX,
           startY: startWorldY,
           endX: currentWorldX,
@@ -4270,6 +4395,7 @@
             points: currentPath,
             penColor,
             penWidth,
+            lineStyle: currentLineStyle,
             moveX: 0,
             moveY: 0
           }));
@@ -4287,6 +4413,7 @@
           objects.push(ensureObjectLayerMeta({
             type: 'shape',
             shapeMode: cMode,
+            ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? { lineStyle: currentLineStyle } : {}),
             startX: startWorldX,
             startY: startWorldY,
             endX: ex,
@@ -4851,6 +4978,8 @@
         const img = new Image();
         await new Promise((res) => { img.onload = res; img.onerror = res; img.src = item.srcData; });
         loadedObjs.push(ensureObjectLayerMeta({ ...item, image: img }));
+      } else if (isLineStyleSupportedObject(item)) {
+        loadedObjs.push(ensureObjectLayerMeta({ ...item, lineStyle: normalizeLineStyle(item.lineStyle) }));
       } else {
         loadedObjs.push(ensureObjectLayerMeta({ ...item }));
       }
@@ -5386,6 +5515,9 @@
     markClean,
     switchMainMode,
     setDrawMode,
+    onLineGroupButtonClick,
+    selectLineStyle,
+    getCurrentLineStyle,
     onShapeGroupButtonClick,
     selectShapeTool,
     onAnnotGroupButtonClick,

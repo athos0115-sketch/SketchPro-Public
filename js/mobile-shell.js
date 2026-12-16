@@ -57,6 +57,11 @@
       titleHighlightColor: '형광펜 색상',
       titleTextColor: '글자 색상',
       sheetShapeTitle: '도형 도구',
+      sheetLineStyleTitle: '선분 스타일',
+      lblLineStyle: '선 종류',
+      lineStyleSolid: '실선',
+      lineStyleDashed: '점선',
+      lineStyleDashdot: '일점쇄선',
       modeRect: '사각형',
       modeCircle: '원형',
       mobCloud: '구름마크',
@@ -99,6 +104,7 @@
       btnThemeShort: '테마',
       mobHelpGuide: '단축키 및 터치 가이드',
       toastDefault: '알림',
+      lineFallback: '선분 ▾',
       shapeFallback: '도형 ▾',
       annotFallback: '주석 ▾',
       numberLabelPrefix: '순번',
@@ -151,6 +157,11 @@
       titleHighlightColor: 'マーカー色',
       titleTextColor: '文字色',
       sheetShapeTitle: '図形ツール',
+      sheetLineStyleTitle: '線種',
+      lblLineStyle: '線の種類',
+      lineStyleSolid: '実線',
+      lineStyleDashed: '点線',
+      lineStyleDashdot: '一点鎖線',
       modeRect: '四角形',
       modeCircle: '円形',
       mobCloud: '雲マーク',
@@ -193,6 +204,7 @@
       btnThemeShort: 'テーマ',
       mobHelpGuide: 'ショートカット＆操作ガイド',
       toastDefault: '通知',
+      lineFallback: '線分 ▾',
       shapeFallback: '図形 ▾',
       annotFallback: '注釈 ▾',
       numberLabelPrefix: '番号',
@@ -202,6 +214,10 @@
     }
   };
 
+  const LINE_LABELS = {
+    ko: { solid: '선분: 실선 ▾', dashed: '선분: 점선 ▾', dashdot: '선분: 일점쇄선 ▾' },
+    ja: { solid: '線分: 実線 ▾', dashed: '線分: 点線 ▾', dashdot: '線分: 一点鎖線 ▾' }
+  };
   const SHAPE_LABELS = {
     ko: { rect: '도형: 사각형 ▾', circle: '도형: 원형 ▾', cloud: '도형: 구름 ▾' },
     ja: { rect: '図形: 四角形 ▾', circle: '図形: 円形 ▾', cloud: '図形: 雲 ▾' }
@@ -536,6 +552,17 @@
     syncState();
   }
 
+  function pickLineStyle(style) {
+    if (typeof window.selectLineStyle === 'function') {
+      window.selectLineStyle(style);
+    } else if (typeof window.setDrawMode === 'function') {
+      if (typeof window.switchMainMode === 'function') window.switchMainMode('draw');
+      window.setDrawMode('free');
+    }
+    closeAllSheets();
+    syncState();
+  }
+
   function pickShapeTool(shape) {
     if (typeof window.switchMainMode === 'function') window.switchMainMode('draw');
     if (typeof window.selectShapeTool === 'function') window.selectShapeTool(shape);
@@ -726,9 +753,18 @@
     else if ($('btnGroupShape')?.classList.contains('active')) activeTool = activeShape;
     else if ($('btnGroupAnnot')?.classList.contains('active')) activeTool = activeAnnot;
 
+    let activeLineStyle = typeof window.getCurrentLineStyle === 'function' ? window.getCurrentLineStyle() : '';
+    if (!['solid', 'dashed', 'dashdot'].includes(activeLineStyle)) {
+      activeLineStyle = 'solid';
+      if ($('ddItemLineDashed')?.classList.contains('active')) activeLineStyle = 'dashed';
+      else if ($('ddItemLineDashdot')?.classList.contains('active')) activeLineStyle = 'dashdot';
+    }
+
     const curNum = $('numberSelect')?.value || '①';
+    const lineMap = LINE_LABELS[currentShellLang] || LINE_LABELS[DEFAULT_SHELL_LANG];
     const shapeMap = SHAPE_LABELS[currentShellLang] || SHAPE_LABELS[DEFAULT_SHELL_LANG];
     const annotMap = ANNOT_LABELS[currentShellLang] || ANNOT_LABELS[DEFAULT_SHELL_LANG];
+    if ($('btnMobFree')) $('btnMobFree').textContent = lineMap[activeLineStyle] || shellT('lineFallback');
     if ($('btnMobShape')) $('btnMobShape').textContent = shapeMap[activeShape] || shellT('shapeFallback');
     if ($('btnMobAnnot')) $('btnMobAnnot').textContent = annotMap[activeAnnot] || shellT('annotFallback');
     if ($('btnMobNumber')) $('btnMobNumber').textContent = `${shellT('numberLabelPrefix')} ${curNum} ▾`;
@@ -739,6 +775,10 @@
     $('btnMobShape')?.classList.toggle('active', ['rect', 'circle', 'cloud'].includes(activeTool));
     $('btnMobAnnot')?.classList.toggle('active', ['arrow', 'darrow', 'dim'].includes(activeTool));
     $('btnMobNumber')?.classList.toggle('active', activeTool === 'number');
+
+    document.querySelectorAll('[data-mob-linestyle]').forEach(btn => {
+      btn.classList.toggle('active', btn.dataset.mobLinestyle === activeLineStyle);
+    });
 
     document.querySelectorAll('#mobileShapeSheet [data-mob-shape]').forEach(btn => {
       btn.classList.toggle('active', btn.dataset.mobShape === activeShape);
@@ -1022,6 +1062,7 @@
     openSheet,
     closeAllSheets,
     pickDrawTool,
+    pickLineStyle,
     pickShapeTool,
     pickAnnotTool,
     onMobTextboxClick,
