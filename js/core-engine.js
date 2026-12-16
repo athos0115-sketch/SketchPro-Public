@@ -82,6 +82,8 @@
       lblGridSnap: '격자 스냅',
       tabDraw: '그리기',
       tabSelect: '선택/이동',
+      btnSelSizeMenu: '이미지 크기 ▾',
+      btnSelLineMenu: '선분상자 ▾',
       modeFree: '선분',
       lineStyleSolid: '실선',
       lineStyleDashed: '점선',
@@ -241,6 +243,8 @@
       lblGridSnap: 'スナップ',
       tabDraw: '描画',
       tabSelect: '選択/移動',
+      btnSelSizeMenu: '画像サイズ ▾',
+      btnSelLineMenu: '線分設定 ▾',
       modeFree: '線分',
       lineStyleSolid: '実線',
       lineStyleDashed: '点線',
@@ -367,43 +371,49 @@
   }
 
   function closeAllExtraDropdowns() {
-    ['viewLayoutDropdownMenu', 'memoTypographyDropdownMenu', 'memoAlignDropdownMenu'].forEach((id) => {
+    [
+      'viewLayoutDropdownMenu',
+      'memoTypographyDropdownMenu',
+      'memoAlignDropdownMenu',
+      'selSizeDropdownMenu',
+      'selLineDropdownMenu'
+    ].forEach((id) => {
       const el = document.getElementById(id);
       if (el) el.classList.remove('open');
     });
   }
 
-  function toggleViewLayoutDropdown(ev) {
+  function toggleExtraDropdown(menuId, ev) {
     if (ev) ev.stopPropagation();
-    const menu = document.getElementById('viewLayoutDropdownMenu');
+    const menu = document.getElementById(menuId);
     if (!menu) return;
     const wasOpen = menu.classList.contains('open');
     closeAllExtraDropdowns();
     closeDrawToolDropdowns();
     closeLayerDropdown();
+    closeColorPopover();
+    closeTextboxConfigPopover();
     if (!wasOpen) menu.classList.add('open');
+  }
+
+  function toggleViewLayoutDropdown(ev) {
+    toggleExtraDropdown('viewLayoutDropdownMenu', ev);
   }
 
   function toggleMemoTypographyDropdown(ev) {
-    if (ev) ev.stopPropagation();
-    const menu = document.getElementById('memoTypographyDropdownMenu');
-    if (!menu) return;
-    const wasOpen = menu.classList.contains('open');
-    closeAllExtraDropdowns();
-    closeDrawToolDropdowns();
-    closeLayerDropdown();
-    if (!wasOpen) menu.classList.add('open');
+    toggleExtraDropdown('memoTypographyDropdownMenu', ev);
   }
 
   function toggleMemoAlignDropdown(ev) {
-    if (ev) ev.stopPropagation();
-    const menu = document.getElementById('memoAlignDropdownMenu');
-    if (!menu) return;
-    const wasOpen = menu.classList.contains('open');
-    closeAllExtraDropdowns();
-    closeDrawToolDropdowns();
-    closeLayerDropdown();
-    if (!wasOpen) menu.classList.add('open');
+    toggleExtraDropdown('memoAlignDropdownMenu', ev);
+  }
+
+  function toggleSelSizeDropdown(ev) {
+    toggleExtraDropdown('selSizeDropdownMenu', ev);
+  }
+
+  function toggleSelLineDropdown(ev) {
+    toggleExtraDropdown('selLineDropdownMenu', ev);
   }
 
   function applyLanguageUI() {
@@ -1644,6 +1654,7 @@
     updateStatusHint();
     if (global.QSMobileShell?.syncState) global.QSMobileShell.syncState();
     closeDrawToolDropdowns();
+    closeAllExtraDropdowns();
   }
 
   // --- 사용자 지정 선분 플로팅 팝업 (#customLineStyleWin) ---
@@ -5735,6 +5746,8 @@
     toggleViewLayoutDropdown,
     toggleOrientation,
     closeAllExtraDropdowns,
+    toggleSelSizeDropdown,
+    toggleSelLineDropdown,
     setSplitRatio,
     toggleSidebar,
     selectProjectFolder,

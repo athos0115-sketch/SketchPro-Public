@@ -327,32 +327,54 @@
                 </div>
                 <button type="button" class="tool-btn ghost" id="btnLayerEdit" onclick="openLayerManagerModal()" data-i18n="btnLayerEdit">레이어 수정</button>
                 <div class="divider"></div>
-                <span class="slider-label" data-i18n="lblObjWidth">W</span>
-                <input type="number" id="selWidthInput" class="size-input small" placeholder="-" min="4" max="20000" disabled onchange="applyDirectSizeInput('w')" onkeydown="if(event.key==='Enter') applyDirectSizeInput('w')">
-                <span class="slider-label" data-i18n="lblObjHeight">× H</span>
-                <input type="number" id="selHeightInput" class="size-input small" placeholder="-" min="4" max="20000" disabled onchange="applyDirectSizeInput('h')" onkeydown="if(event.key==='Enter') applyDirectSizeInput('h')">
-                <span class="slider-label">px</span>
-                <span class="slider-label" data-i18n="lblObjScale">비율</span>
-                <input type="number" id="selScaleInput" class="size-input small" value="100" min="5" max="1000" step="10" disabled onchange="applyDirectScalePercent()" onkeydown="if(event.key==='Enter') applyDirectScalePercent()">
-                <span class="slider-label">%</span>
-                <div class="divider"></div>
-                <div class="line-style-seg" id="selLineStyleGroup">
-                  <button type="button" class="tool-btn line-style-btn active" id="btnSelLineSolid" onclick="selectLineStyle('solid', event)" data-i18n-title="lineStyleSolid" title="실선">
-                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-                    <span data-i18n="lineStyleSolid">실선</span>
+                <div class="tool-dropdown-wrap" id="selSizeDropdownWrap">
+                  <button type="button" class="tool-btn" id="btnSelSizeMenu" onclick="toggleSelSizeDropdown(event)">
+                    <span data-i18n="btnSelSizeMenu">이미지 크기 ▾</span>
                   </button>
-                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineDashed" onclick="selectLineStyle('dashed', event)" data-i18n-title="lineStyleDashed" title="점선">
-                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3.5" stroke-linecap="round"/></svg>
-                    <span data-i18n="lineStyleDashed">점선</span>
+                  <div class="tool-dropdown-menu wide-panel" id="selSizeDropdownMenu" onclick="event.stopPropagation()">
+                    <div class="dd-panel-label" data-i18n="lblSizeWhPx">크기 (W × H px)</div>
+                    <div class="sel-size-row">
+                      <span class="slider-label" data-i18n="lblObjWidth">W</span>
+                      <input type="number" id="selWidthInput" class="size-input small" placeholder="-" min="4" max="20000" disabled onchange="applyDirectSizeInput('w')" onkeydown="if(event.key==='Enter') applyDirectSizeInput('w')">
+                      <span class="slider-label" data-i18n="lblObjHeight">× H</span>
+                      <input type="number" id="selHeightInput" class="size-input small" placeholder="-" min="4" max="20000" disabled onchange="applyDirectSizeInput('h')" onkeydown="if(event.key==='Enter') applyDirectSizeInput('h')">
+                      <span class="slider-label">px</span>
+                    </div>
+                    <div class="layer-section-divider"></div>
+                    <div class="sel-size-row">
+                      <span class="slider-label" data-i18n="lblObjScale">비율</span>
+                      <div class="sel-scale-group">
+                        <input type="number" id="selScaleInput" class="size-input small" value="100" min="5" max="1000" step="10" disabled onchange="applyDirectScalePercent()" onkeydown="if(event.key==='Enter') applyDirectScalePercent()">
+                        <span class="slider-label">%</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="tool-dropdown-wrap" id="selLineDropdownWrap">
+                  <button type="button" class="tool-btn" id="btnSelLineMenu" onclick="toggleSelLineDropdown(event)">
+                    <span id="lblSelLineMenuText" data-i18n="btnSelLineMenu">선분상자 ▾</span>
                   </button>
-                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineDashdot" onclick="selectLineStyle('dashdot', event)" data-i18n-title="lineStyleDashdot" title="일점쇄선">
-                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
-                    <span data-i18n="lineStyleDashdot">일점쇄선</span>
-                  </button>
-                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineCustom" onclick="openCustomLineStyleWindow(event)" data-i18n-title="lineStyleCustom" title="사용자 지정">
-                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 5 2" stroke-linecap="round"/></svg>
-                    <span data-i18n="lineStyleCustom">사용자 지정</span>
-                  </button>
+                  <div class="tool-dropdown-menu" id="selLineDropdownMenu">
+                    <div class="sel-line-list" id="selLineStyleGroup">
+                      <button type="button" class="tool-dd-item line-style-item active" id="btnSelLineSolid" onclick="selectLineStyle('solid', event)" data-i18n-title="lineStyleSolid" title="실선">
+                        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                        <span data-i18n="lineStyleSolid">실선</span>
+                      </button>
+                      <button type="button" class="tool-dd-item line-style-item" id="btnSelLineDashed" onclick="selectLineStyle('dashed', event)" data-i18n-title="lineStyleDashed" title="점선">
+                        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="5 3.5" stroke-linecap="round"/></svg>
+                        <span data-i18n="lineStyleDashed">점선</span>
+                      </button>
+                      <button type="button" class="tool-dd-item line-style-item" id="btnSelLineDashdot" onclick="selectLineStyle('dashdot', event)" data-i18n-title="lineStyleDashdot" title="일점쇄선">
+                        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
+                        <span data-i18n="lineStyleDashdot">일점쇄선</span>
+                      </button>
+                      <div class="layer-section-divider"></div>
+                      <button type="button" class="tool-dd-item line-style-item" id="btnSelLineCustom" onclick="openCustomLineStyleWindow(event)" data-i18n-title="lineStyleCustom" title="사용자 지정">
+                        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 5 2" stroke-linecap="round"/></svg>
+                        <span data-i18n="lineStyleCustom">사용자 지정</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
 
