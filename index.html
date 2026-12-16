@@ -273,6 +273,11 @@
                       <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="9 3.5 1.5 3.5" stroke-linecap="round"/></svg>
                       <span data-i18n="lineStyleDashdot">일점쇄선</span>
                     </button>
+                    <div class="layer-section-divider"></div>
+                    <button type="button" class="tool-dd-item line-style-item" id="ddItemLineCustom" onclick="openCustomLineStyleWindow(event)">
+                      <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 6 2" stroke-linecap="round"/></svg>
+                      <span data-i18n="lineStyleCustom">사용자 지정</span>
+                    </button>
                   </div>
                 </div>
 
@@ -343,6 +348,10 @@
                   <button type="button" class="tool-btn line-style-btn" id="btnSelLineDashdot" onclick="selectLineStyle('dashdot', event)" data-i18n-title="lineStyleDashdot" title="일점쇄선">
                     <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
                     <span data-i18n="lineStyleDashdot">일점쇄선</span>
+                  </button>
+                  <button type="button" class="tool-btn line-style-btn" id="btnSelLineCustom" onclick="openCustomLineStyleWindow(event)" data-i18n-title="lineStyleCustom" title="사용자 지정">
+                    <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 5 2" stroke-linecap="round"/></svg>
+                    <span data-i18n="lineStyleCustom">사용자 지정</span>
                   </button>
                 </div>
               </div>
@@ -588,6 +597,12 @@
         <span data-i18n="lineStyleDashdot">일점쇄선</span>
       </button>
     </div>
+    <div class="sheet-section">
+      <button type="button" class="tool-btn mobile-line-custom-btn" data-mob-linestyle="custom" onclick="QSMobileShell.openCustomLineStyle()">
+        <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 28 8" aria-hidden="true"><line x1="1" y1="4" x2="27" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 6 2" stroke-linecap="round"/></svg>
+        <span data-i18n="lineStyleCustom">사용자 지정</span>
+      </button>
+    </div>
   </div>
 
   <!-- Sheet 1-A: Shape Tools -->
@@ -658,6 +673,10 @@
           <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="dashdot" onclick="QSMobileShell.pickLineStyle('dashdot')">
             <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="7 3 1.2 3" stroke-linecap="round"/></svg>
             <span data-i18n="lineStyleDashdot">일점쇄선</span>
+          </button>
+          <button type="button" class="tool-btn mobile-line-btn" data-mob-linestyle="custom" onclick="QSMobileShell.openCustomLineStyle()">
+            <svg class="ui-icon ui-icon-line-preview" viewBox="0 0 24 8" aria-hidden="true"><line x1="1" y1="4" x2="23" y2="4" stroke="currentColor" stroke-width="1.5" stroke-dasharray="4 2 2 2 5 2" stroke-linecap="round"/></svg>
+            <span data-i18n="lineStyleCustom">사용자 지정</span>
           </button>
         </div>
       </div>
@@ -942,6 +961,29 @@
       <table class="help-table" id="helpTableBody"></table>
       <div class="modal-actions">
         <button type="button" class="tool-btn cta" onclick="closeHelpModal()" data-i18n="btnClose">닫기</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Floating Custom Line Style Window (NO Warm Rim-Light) -->
+  <div class="custom-line-win" id="customLineStyleWin">
+    <div class="custom-line-titlebar" id="customLineStyleTitlebar">
+      <div class="custom-line-titlebar-left">
+        <span data-i18n="customLineModalTitle">사용자 지정 선분</span>
+      </div>
+      <button type="button" class="tool-btn" onclick="closeCustomLineStyleWindow()" style="border:none; min-width:44px; min-height:44px;">✕</button>
+    </div>
+    <div class="custom-line-body">
+      <div class="custom-line-preview-box">
+        <svg id="customLinePreviewSvg" viewBox="0 0 280 28" aria-hidden="true">
+          <line id="customLinePreviewPath" x1="8" y1="14" x2="272" y2="14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="dd-panel-label" data-i18n="customDashHint">마지막 칸에 숫자를 입력하면 새 칸이 자동 추가됩니다 (단위: px)</div>
+      <div class="custom-dash-inputs-grid" id="customDashInputsWrap"></div>
+      <div class="custom-line-actions">
+        <button type="button" class="tool-btn ghost" id="btnResetCustomDash" onclick="resetCustomLineDash()" data-i18n="btnResetCustomDash">초기화</button>
+        <button type="button" class="tool-btn cta" id="btnApplyCustomDash" onclick="applyCustomLineDash()" data-i18n="btnApplyCustomDash">적용</button>
       </div>
     </div>
   </div>

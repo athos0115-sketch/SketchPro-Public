@@ -62,6 +62,11 @@
       lineStyleSolid: '실선',
       lineStyleDashed: '점선',
       lineStyleDashdot: '일점쇄선',
+      lineStyleCustom: '사용자 지정',
+      customLineModalTitle: '사용자 지정 선분',
+      customDashHint: '마지막 칸에 숫자를 입력하면 새 칸이 자동 추가됩니다 (단위: px)',
+      btnResetCustomDash: '초기화',
+      btnApplyCustomDash: '적용',
       modeRect: '사각형',
       modeCircle: '원형',
       mobCloud: '구름마크',
@@ -162,6 +167,11 @@
       lineStyleSolid: '実線',
       lineStyleDashed: '点線',
       lineStyleDashdot: '一点鎖線',
+      lineStyleCustom: 'カスタム',
+      customLineModalTitle: 'カスタム線種',
+      customDashHint: '最後の枠に数値を入力すると新しい枠が自動追加されます（単位: px）',
+      btnResetCustomDash: 'リセット',
+      btnApplyCustomDash: '適用',
       modeRect: '四角形',
       modeCircle: '円形',
       mobCloud: '雲マーク',
@@ -215,8 +225,8 @@
   };
 
   const LINE_LABELS = {
-    ko: { solid: '선분: 실선 ▾', dashed: '선분: 점선 ▾', dashdot: '선분: 일점쇄선 ▾' },
-    ja: { solid: '線分: 実線 ▾', dashed: '線分: 点線 ▾', dashdot: '線分: 一点鎖線 ▾' }
+    ko: { solid: '선분: 실선 ▾', dashed: '선분: 점선 ▾', dashdot: '선분: 일점쇄선 ▾', custom: '선분: 사용자 지정 ▾' },
+    ja: { solid: '線分: 実線 ▾', dashed: '線分: 点線 ▾', dashdot: '線分: 一点鎖線 ▾', custom: '線分: カスタム ▾' }
   };
   const SHAPE_LABELS = {
     ko: { rect: '도형: 사각형 ▾', circle: '도형: 원형 ▾', cloud: '도형: 구름 ▾' },
@@ -563,6 +573,13 @@
     syncState();
   }
 
+  function openCustomLineStyle() {
+    closeAllSheets();
+    if (typeof window.openCustomLineStyleWindow === 'function') {
+      window.openCustomLineStyleWindow();
+    }
+  }
+
   function pickShapeTool(shape) {
     if (typeof window.switchMainMode === 'function') window.switchMainMode('draw');
     if (typeof window.selectShapeTool === 'function') window.selectShapeTool(shape);
@@ -754,10 +771,11 @@
     else if ($('btnGroupAnnot')?.classList.contains('active')) activeTool = activeAnnot;
 
     let activeLineStyle = typeof window.getCurrentLineStyle === 'function' ? window.getCurrentLineStyle() : '';
-    if (!['solid', 'dashed', 'dashdot'].includes(activeLineStyle)) {
+    if (!['solid', 'dashed', 'dashdot', 'custom'].includes(activeLineStyle)) {
       activeLineStyle = 'solid';
       if ($('ddItemLineDashed')?.classList.contains('active')) activeLineStyle = 'dashed';
       else if ($('ddItemLineDashdot')?.classList.contains('active')) activeLineStyle = 'dashdot';
+      else if ($('ddItemLineCustom')?.classList.contains('active')) activeLineStyle = 'custom';
     }
 
     const curNum = $('numberSelect')?.value || '①';
@@ -1063,6 +1081,7 @@
     closeAllSheets,
     pickDrawTool,
     pickLineStyle,
+    openCustomLineStyle,
     pickShapeTool,
     pickAnnotTool,
     onMobTextboxClick,

@@ -86,6 +86,11 @@
       lineStyleSolid: '실선',
       lineStyleDashed: '점선',
       lineStyleDashdot: '일점쇄선',
+      lineStyleCustom: '사용자 지정',
+      customLineModalTitle: '사용자 지정 선분',
+      customDashHint: '마지막 칸에 숫자를 입력하면 새 칸이 자동 추가됩니다 (단위: px)',
+      btnResetCustomDash: '초기화',
+      btnApplyCustomDash: '적용',
       groupShape: '도형',
       groupAnnot: '주석',
       modeArrow: '화살표',
@@ -240,6 +245,11 @@
       lineStyleSolid: '実線',
       lineStyleDashed: '点線',
       lineStyleDashdot: '一点鎖線',
+      lineStyleCustom: 'カスタム',
+      customLineModalTitle: 'カスタム線種',
+      customDashHint: '最後の欄に数値を入力すると新しい欄が自動追加されます (単位: px)',
+      btnResetCustomDash: 'リセット',
+      btnApplyCustomDash: '適用',
       groupShape: '図形',
       groupAnnot: '注釈',
       modeArrow: '矢印',
@@ -450,6 +460,7 @@
 
     updateViewLayoutButtonLabel();
     updateDrawToolGroupButtons();
+    updateCustomDashCellLabels(document.getElementById('customDashInputsWrap'));
     renderCalcHistory();
     updateStatusHint();
     updateFileStatusUI();
@@ -510,20 +521,60 @@
   let lastShapeSubMode = 'rect';
   let lastAnnotSubMode = 'arrow';
   let currentLineStyle = 'solid';
-
+  const CUSTOM_DASH_STORAGE_KEY = 'qs_custom_line_dash';
+  const MAX_CUSTOM_DASH_SLOTS = 12;
   const LINE_STYLE_SHAPE_MODES = new Set(['line', 'rect', 'circle', 'cloud', 'arrow', 'darrow', 'dim']);
 
   function normalizeLineStyle(style) {
-    return (style === 'dashed' || style === 'dashdot') ? style : 'solid';
+    return (style === 'dashed' || style === 'dashdot' || style === 'custom') ? style : 'solid';
   }
+
+  function normalizeCustomDash(arr) {
+    if (!Array.isArray(arr)) return null;
+    const valid = [];
+    for (const raw of arr) {
+      const num = Number(raw);
+      if (Number.isFinite(num) && num >= 0.5 && num <= 500) {
+        valid.push(Math.round(num * 10) / 10);
+        if (valid.length >= MAX_CUSTOM_DASH_SLOTS) break;
+      }
+    }
+    return valid.length > 0 ? valid : null;
+  }
+
+  function loadSavedCustomDash() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_DASH_STORAGE_KEY);
+      if (raw) {
+        const parsed = normalizeCustomDash(JSON.parse(raw));
+        if (parsed) return parsed;
+      }
+    } catch (_) {}
+    return [16, 10];
+  }
+
+  function hasStoredCustomDash() {
+    try {
+      const raw = localStorage.getItem(CUSTOM_DASH_STORAGE_KEY);
+      if (!raw) return false;
+      return Boolean(normalizeCustomDash(JSON.parse(raw)));
+    } catch (_) {
+      return false;
+    }
+  }
+
+  let currentCustomDash = loadSavedCustomDash();
 
   function isLineStyleSupportedObject(obj) {
     return Boolean(obj && (obj.type === 'path' || (obj.type === 'shape' && LINE_STYLE_SHAPE_MODES.has(obj.shapeMode))));
   }
 
-  function getLineDashPattern(style, lineWidth) {
-    const lw = Math.max(1, Number(lineWidth) || 3);
+  function getLineDashPattern(style, lineWidth, customDash) {
     const norm = normalizeLineStyle(style);
+    if (norm === 'custom') {
+      return normalizeCustomDash(customDash) || normalizeCustomDash(currentCustomDash) || [];
+    }
+    const lw = Math.max(1, Number(lineWidth) || 3);
     if (norm === 'dashed') return [lw * 3.5, lw * 3];
     if (norm === 'dashdot') return [lw * 5, lw * 2.8, lw * 0.6, lw * 2.8];
     return [];
@@ -1516,7 +1567,8 @@
     const lineStyleNameMap = {
       solid: t('lineStyleSolid'),
       dashed: t('lineStyleDashed'),
-      dashdot: t('lineStyleDashdot')
+      dashdot: t('lineStyleDashdot'),
+      custom: t('lineStyleCustom')
     };
     const shapeNameMap = {
       rect: t('modeRect'),
@@ -1538,7 +1590,8 @@
     [
       ['solid', 'ddItemLineSolid', 'btnSelLineSolid'],
       ['dashed', 'ddItemLineDashed', 'btnSelLineDashed'],
-      ['dashdot', 'ddItemLineDashdot', 'btnSelLineDashdot']
+      ['dashdot', 'ddItemLineDashdot', 'btnSelLineDashdot'],
+      ['custom', 'ddItemLineCustom', 'btnSelLineCustom']
     ].forEach(([key, ddId, selId]) => {
       const isActive = currentLineStyle === key;
       document.getElementById(ddId)?.classList.toggle('active', isActive);
@@ -1576,6 +1629,11 @@
       saveHistory();
       selectedLines.forEach((o) => {
         o.lineStyle = currentLineStyle;
+        if (currentLineStyle === 'custom') {
+          o.customDash = [...currentCustomDash];
+        } else {
+          delete o.customDash;
+        }
       });
       markDirty();
       requestRender();
@@ -1586,6 +1644,160 @@
     updateStatusHint();
     if (global.QSMobileShell?.syncState) global.QSMobileShell.syncState();
     closeDrawToolDropdowns();
+  }
+
+  // --- 사용자 지정 선분 플로팅 팝업 (#customLineStyleWin) ---
+  function getCustomDashSlotLabel(idx) {
+    const n = Math.floor(idx / 2) + 1;
+    if (idx % 2 === 0) return currentLang === 'ja' ? `線 ${n}` : `선 ${n}`;
+    return currentLang === 'ja' ? `間隔 ${n}` : `여백 ${n}`;
+  }
+
+  function getCustomDashInputValues() {
+    const wrap = document.getElementById('customDashInputsWrap');
+    if (!wrap) return null;
+    const rawValues = Array.from(wrap.querySelectorAll('input.custom-dash-input')).map((inp) => inp.value.trim());
+    return normalizeCustomDash(rawValues.filter((v) => v !== ''));
+  }
+
+  function updateCustomLinePreview() {
+    const pathEl = document.getElementById('customLinePreviewPath');
+    if (!pathEl) return;
+    const vals = getCustomDashInputValues();
+    const sw = Math.max(1, Math.min(12, Number(penWidth) || 3));
+    pathEl.setAttribute('stroke-width', String(sw));
+    if (vals && vals.length > 0) {
+      pathEl.setAttribute('stroke-dasharray', vals.join(' '));
+    } else {
+      pathEl.removeAttribute('stroke-dasharray');
+    }
+  }
+
+  function updateCustomDashCellLabels(wrap) {
+    if (!wrap) return;
+    Array.from(wrap.children).forEach((cell, idx) => {
+      const lbl = cell.querySelector('.custom-dash-cell-label');
+      if (lbl) lbl.textContent = getCustomDashSlotLabel(idx);
+      const inp = cell.querySelector('input.custom-dash-input');
+      if (inp) {
+        inp.placeholder = idx === 0 ? '16' : (idx === 1 ? '10' : '');
+      }
+    });
+  }
+
+  function reconcileCustomDashInputs() {
+    const wrap = document.getElementById('customDashInputsWrap');
+    if (!wrap) return;
+    const inputs = Array.from(wrap.querySelectorAll('input.custom-dash-input'));
+    if (inputs.length < MAX_CUSTOM_DASH_SLOTS && inputs.length > 0) {
+      const lastInp = inputs[inputs.length - 1];
+      const lastRaw = lastInp.value.trim();
+      const lastNum = Number(lastRaw);
+      if (lastRaw !== '' && Number.isFinite(lastNum) && lastNum > 0) {
+        wrap.appendChild(createCustomDashCell(inputs.length, ''));
+      }
+    }
+    while (wrap.children.length > 2) {
+      const lastCell = wrap.children[wrap.children.length - 1];
+      const prevCell = wrap.children[wrap.children.length - 2];
+      const lastInp = lastCell.querySelector('input.custom-dash-input');
+      const prevInp = prevCell.querySelector('input.custom-dash-input');
+      if (lastInp && prevInp && lastInp.value.trim() === '' && prevInp.value.trim() === '' && document.activeElement !== lastInp) {
+        wrap.removeChild(lastCell);
+      } else {
+        break;
+      }
+    }
+    updateCustomDashCellLabels(wrap);
+    updateCustomLinePreview();
+  }
+
+  function createCustomDashCell(idx, initialValue) {
+    const cell = document.createElement('div');
+    cell.className = 'custom-dash-cell';
+
+    const lbl = document.createElement('span');
+    lbl.className = 'custom-dash-cell-label';
+    lbl.textContent = getCustomDashSlotLabel(idx);
+
+    const inp = document.createElement('input');
+    inp.type = 'number';
+    inp.className = 'custom-dash-input tabular';
+    inp.min = '0.5';
+    inp.max = '500';
+    inp.step = '0.5';
+    inp.inputMode = 'decimal';
+    inp.placeholder = idx === 0 ? '16' : (idx === 1 ? '10' : '');
+    if (initialValue !== undefined && initialValue !== null && initialValue !== '') {
+      inp.value = String(initialValue);
+    }
+    inp.addEventListener('input', reconcileCustomDashInputs);
+    inp.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        applyCustomLineDash();
+      } else if (e.key === 'Escape') {
+        e.preventDefault();
+        closeCustomLineStyleWindow();
+      }
+    });
+
+    cell.appendChild(lbl);
+    cell.appendChild(inp);
+    return cell;
+  }
+
+  function populateCustomDashInputs(values) {
+    const wrap = document.getElementById('customDashInputsWrap');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    const list = Array.isArray(values) ? values.slice(0, MAX_CUSTOM_DASH_SLOTS) : [];
+    const slots = list.length > 0
+      ? (list.length < MAX_CUSTOM_DASH_SLOTS ? [...list, ''] : list)
+      : ['', ''];
+    while (slots.length < 2) slots.push('');
+    slots.forEach((val, idx) => {
+      wrap.appendChild(createCustomDashCell(idx, val));
+    });
+    updateCustomDashCellLabels(wrap);
+    updateCustomLinePreview();
+  }
+
+  function openCustomLineStyleWindow(ev) {
+    if (ev) ev.stopPropagation();
+    closeDrawToolDropdowns();
+    closeAllExtraDropdowns();
+    const win = document.getElementById('customLineStyleWin');
+    if (!win) return;
+    const shouldShowStored = currentLineStyle === 'custom' || hasStoredCustomDash();
+    populateCustomDashInputs(shouldShowStored ? currentCustomDash : []);
+    win.classList.add('open');
+    const firstInput = win.querySelector('input.custom-dash-input');
+    if (firstInput) setTimeout(() => firstInput.focus(), 40);
+  }
+
+  function closeCustomLineStyleWindow() {
+    document.getElementById('customLineStyleWin')?.classList.remove('open');
+  }
+
+  function resetCustomLineDash() {
+    populateCustomDashInputs([]);
+    const firstInput = document.querySelector('#customDashInputsWrap input.custom-dash-input');
+    if (firstInput) firstInput.focus();
+  }
+
+  function applyCustomLineDash() {
+    const vals = getCustomDashInputValues();
+    if (!vals) {
+      showToast(currentLang === 'ja'
+        ? '線と間隔の長さ（0.5〜500px）を1つ以上入力してください。'
+        : '선 또는 여백 길이(0.5~500px)를 1개 이상 입력해 주세요.');
+      return;
+    }
+    currentCustomDash = vals;
+    try { localStorage.setItem(CUSTOM_DASH_STORAGE_KEY, JSON.stringify(currentCustomDash)); } catch (_) {}
+    selectLineStyle('custom');
+    closeCustomLineStyleWindow();
   }
 
   function onShapeGroupButtonClick(ev) {
@@ -3188,7 +3400,7 @@
         targetCtx.lineWidth = obj.penWidth;
         targetCtx.lineCap = 'round';
         targetCtx.lineJoin = 'round';
-        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth, obj.customDash));
         targetCtx.beginPath();
         for (let i = 0; i < obj.points.length; i++) {
           const pt = obj.points[i];
@@ -3212,7 +3424,7 @@
 
         targetCtx.beginPath();
         if (obj.shapeMode === 'line') {
-          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth, obj.customDash));
           targetCtx.moveTo(sx, sy);
           targetCtx.lineTo(ex, ey);
           targetCtx.stroke();
@@ -3233,7 +3445,7 @@
           if (dist > setback) {
             targetCtx.lineCap = 'butt';
             targetCtx.lineWidth = w;
-            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w));
+            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w, obj.customDash));
             targetCtx.beginPath();
             targetCtx.moveTo(sx, sy);
             targetCtx.lineTo(ex - setback * Math.cos(angle), ey - setback * Math.sin(angle));
@@ -3289,7 +3501,7 @@
           if (dist > setback * 2) {
             targetCtx.lineCap = 'butt';
             targetCtx.lineWidth = w;
-            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w));
+            targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', w, obj.customDash));
             targetCtx.beginPath();
             targetCtx.moveTo(sx + setback * Math.cos(angle), sy + setback * Math.sin(angle));
             targetCtx.lineTo(ex - setback * Math.cos(angle), ey - setback * Math.sin(angle));
@@ -3318,7 +3530,7 @@
       } else if (obj.shapeMode === 'rect') {
         targetCtx.rect(sx, sy, ex - sx, ey - sy);
         if (fOpacity > 0) targetCtx.fill();
-        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth, obj.customDash));
         targetCtx.stroke();
       } else if (obj.shapeMode === 'cloud') {
         const x1 = Math.min(sx, ex);
@@ -3355,7 +3567,7 @@
           });
           targetCtx.closePath();
           if (fOpacity > 0) targetCtx.fill();
-          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', strokeW));
+          targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', strokeW, obj.customDash));
           targetCtx.stroke();
         }
       } else if (obj.shapeMode === 'circle') {
@@ -3365,7 +3577,7 @@
           targetCtx.arc(sx, sy, Math.hypot(ex - sx, ey - sy), 0, Math.PI * 2);
         }
         if (fOpacity > 0) targetCtx.fill();
-        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth));
+        targetCtx.setLineDash(getLineDashPattern(obj.lineStyle || 'solid', obj.penWidth, obj.customDash));
         targetCtx.stroke();
       } else if (obj.shapeMode === 'number') {
         const b = getObjectBounds(obj);
@@ -3468,6 +3680,10 @@
     }
     if (isLineStyleSupportedObject(primary)) {
       currentLineStyle = normalizeLineStyle(primary.lineStyle);
+      if (currentLineStyle === 'custom') {
+        const loadedDash = normalizeCustomDash(primary.customDash);
+        if (loadedDash) currentCustomDash = loadedDash;
+      }
       updateDrawToolGroupButtons();
     }
     updateAllColorSwatchButtons();
@@ -3508,7 +3724,9 @@
     } else if (drawMode === 'free' || LINE_STYLE_SHAPE_MODES.has(drawMode)) {
       const lineStyleKey = currentLineStyle === 'dashed'
         ? 'lineStyleDashed'
-        : (currentLineStyle === 'dashdot' ? 'lineStyleDashdot' : 'lineStyleSolid');
+        : (currentLineStyle === 'dashdot'
+          ? 'lineStyleDashdot'
+          : (currentLineStyle === 'custom' ? 'lineStyleCustom' : 'lineStyleSolid'));
       const modeNameMap = {
         free: t('modeFree'),
         rect: t('modeRect'),
@@ -3595,7 +3813,7 @@
           ctx.lineWidth = penWidth;
           ctx.lineCap = 'round';
           ctx.lineJoin = 'round';
-          ctx.setLineDash(getLineDashPattern(currentLineStyle, penWidth));
+          ctx.setLineDash(getLineDashPattern(currentLineStyle, penWidth, currentCustomDash));
           ctx.beginPath();
           for (let i = 0; i < currentPath.length; i++) {
             if (i === 0) ctx.moveTo(currentPath[i].x, currentPath[i].y);
@@ -3625,7 +3843,10 @@
         drawObject(ctx, {
           type: 'shape',
           shapeMode: cMode,
-          ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? { lineStyle: currentLineStyle } : {}),
+          ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? {
+            lineStyle: currentLineStyle,
+            ...(currentLineStyle === 'custom' ? { customDash: [...currentCustomDash] } : {})
+          } : {}),
           startX: startWorldX,
           startY: startWorldY,
           endX: currentWorldX,
@@ -4396,6 +4617,7 @@
             penColor,
             penWidth,
             lineStyle: currentLineStyle,
+            ...(currentLineStyle === 'custom' ? { customDash: [...currentCustomDash] } : {}),
             moveX: 0,
             moveY: 0
           }));
@@ -4413,7 +4635,10 @@
           objects.push(ensureObjectLayerMeta({
             type: 'shape',
             shapeMode: cMode,
-            ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? { lineStyle: currentLineStyle } : {}),
+            ...(LINE_STYLE_SHAPE_MODES.has(cMode) ? {
+              lineStyle: currentLineStyle,
+              ...(currentLineStyle === 'custom' ? { customDash: [...currentCustomDash] } : {})
+            } : {}),
             startX: startWorldX,
             startY: startWorldY,
             endX: ex,
@@ -4979,7 +5204,13 @@
         await new Promise((res) => { img.onload = res; img.onerror = res; img.src = item.srcData; });
         loadedObjs.push(ensureObjectLayerMeta({ ...item, image: img }));
       } else if (isLineStyleSupportedObject(item)) {
-        loadedObjs.push(ensureObjectLayerMeta({ ...item, lineStyle: normalizeLineStyle(item.lineStyle) }));
+        const normStyle = normalizeLineStyle(item.lineStyle);
+        const normDash = normStyle === 'custom' ? normalizeCustomDash(item.customDash) : null;
+        loadedObjs.push(ensureObjectLayerMeta({
+          ...item,
+          lineStyle: normStyle,
+          ...(normDash ? { customDash: normDash } : {})
+        }));
       } else {
         loadedObjs.push(ensureObjectLayerMeta({ ...item }));
       }
@@ -5370,47 +5601,54 @@
     return false;
   }
 
-  // 계산기 타이틀바 PointerEvent 드래그 (Fold / Desktop)
-  const calcTitlebarEl = document.getElementById('calcTitlebar');
-  const calcWinEl = document.getElementById('calcFloatingWin');
-  let isDraggingCalcWin = false;
-  let calcDragPid = null;
-  let calcDragOffsetX = 0;
-  let calcDragOffsetY = 0;
+  // 플로팅 팝업 공통 PointerEvent 드래그 (Fold / Desktop)
+  function bindFloatingWindowDrag(titlebarEl, winEl, onDragStart) {
+    if (!titlebarEl || !winEl) return;
+    let isDragging = false;
+    let dragPid = null;
+    let dragOffsetX = 0;
+    let dragOffsetY = 0;
 
-  if (calcTitlebarEl && calcWinEl) {
-    calcTitlebarEl.style.touchAction = 'none';
-    calcTitlebarEl.addEventListener('pointerdown', (e) => {
+    titlebarEl.style.touchAction = 'none';
+    titlebarEl.addEventListener('pointerdown', (e) => {
       if (e.target.closest('button')) return;
       if (global.QSMobileShell?.getTier?.() === 'cover') return;
-      isDraggingCalcWin = true;
-      calcDragPid = e.pointerId;
-      activateCalcFocus();
-      const rect = calcWinEl.getBoundingClientRect();
-      calcDragOffsetX = e.clientX - rect.left;
-      calcDragOffsetY = e.clientY - rect.top;
-      try { calcTitlebarEl.setPointerCapture(e.pointerId); } catch (_) {}
+      isDragging = true;
+      dragPid = e.pointerId;
+      if (typeof onDragStart === 'function') onDragStart();
+      const rect = winEl.getBoundingClientRect();
+      dragOffsetX = e.clientX - rect.left;
+      dragOffsetY = e.clientY - rect.top;
+      try { titlebarEl.setPointerCapture(e.pointerId); } catch (_) {}
       e.preventDefault();
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!isDraggingCalcWin || (calcDragPid !== null && e.pointerId !== calcDragPid)) return;
-      let nextLeft = e.clientX - calcDragOffsetX;
-      let nextTop = e.clientY - calcDragOffsetY;
+      if (!isDragging || (dragPid !== null && e.pointerId !== dragPid)) return;
+      let nextLeft = e.clientX - dragOffsetX;
+      let nextTop = e.clientY - dragOffsetY;
       nextLeft = Math.max(8, Math.min(window.innerWidth - 80, nextLeft));
       nextTop = Math.max(52, Math.min(window.innerHeight - 50, nextTop));
-      calcWinEl.style.left = `${nextLeft}px`;
-      calcWinEl.style.top = `${nextTop}px`;
+      winEl.style.left = `${nextLeft}px`;
+      winEl.style.top = `${nextTop}px`;
     });
 
-    const endCalcDrag = (e) => {
-      if (!isDraggingCalcWin || (calcDragPid !== null && e.pointerId !== calcDragPid)) return;
-      isDraggingCalcWin = false;
-      calcDragPid = null;
+    const endDrag = (e) => {
+      if (!isDragging || (dragPid !== null && e.pointerId !== dragPid)) return;
+      isDragging = false;
+      dragPid = null;
     };
-    window.addEventListener('pointerup', endCalcDrag);
-    window.addEventListener('pointercancel', endCalcDrag);
+    window.addEventListener('pointerup', endDrag);
+    window.addEventListener('pointercancel', endDrag);
   }
+
+  const calcTitlebarEl = document.getElementById('calcTitlebar');
+  const calcWinEl = document.getElementById('calcFloatingWin');
+  bindFloatingWindowDrag(calcTitlebarEl, calcWinEl, activateCalcFocus);
+  bindFloatingWindowDrag(
+    document.getElementById('customLineStyleTitlebar'),
+    document.getElementById('customLineStyleWin')
+  );
 
   window.addEventListener('pointerdown', (e) => {
     if (!isCalcOpen) return;
@@ -5518,6 +5756,10 @@
     onLineGroupButtonClick,
     selectLineStyle,
     getCurrentLineStyle,
+    openCustomLineStyleWindow,
+    closeCustomLineStyleWindow,
+    applyCustomLineDash,
+    resetCustomLineDash,
     onShapeGroupButtonClick,
     selectShapeTool,
     onAnnotGroupButtonClick,
